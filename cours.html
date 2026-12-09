@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Master Hub — Cours</title>
+    <meta name="theme-color" content="#0E0E16">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Master Hub — Résumé et devoirs d'un cours.">
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIxOTIiPjxyZWN0IHdpZHRoPSI3MiIgaGVpZ2h0PSI3MiIgcng9IjE2IiBmaWxsPSIjMDgwODA4Ii8+PGNpcmNsZSBjeD0iMzYiIGN5PSIzNiIgcj0iMzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjcpIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxyZWN0IHg9IjE2IiB5PSIxOSIgd2lkdGg9IjExLjUiIGhlaWdodD0iMzQiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMzAiIHk9IjE5IiB3aWR0aD0iMTEuNSIgaGVpZ2h0PSIzNCIgcng9IjIiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSI0NCIgeT0iMTkiIHdpZHRoPSIxMS41IiBoZWlnaHQ9IjM0IiByeD0iMiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI0IiB5PSIxOSIgd2lkdGg9IjgiIGhlaWdodD0iMjEiIHJ4PSIxLjUiIGZpbGw9IiMwODA4MDgiLz48cmVjdCB4PSIzOCIgeT0iMTkiIHdpZHRoPSI4IiBoZWlnaHQ9IjIxIiByeD0iMS41IiBmaWxsPSIjMDgwODA4Ii8+PC9zdmc+">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Tokens de la maquette « Page d'un cours » (style des fiches Notions) */
+        :root {
+            --c-bg: #0E0E16;
+            --c-surface: #16151F;
+            --c-accent-soft: #221D33;
+            --c-chip: #2A2340;
+            --c-chip-text: #E2DAFC;
+            --c-violet: #7255DC;
+            --c-violet-text: #B7A4F5;
+            --c-violet-pale: #C9BBF8;
+            --c-gold: #E8B04A;
+            --c-text: #ECEAF4;
+            --c-text-2: #D9D6E6;
+            --c-text-3: #A6A3B8;
+            --c-white: #FFFFFF;
+            --c-border: #2A2838;
+            --c-border-2: #1C1B27;
+            --c-border-3: #24222F;
+            --c-check: #5A5672;
+
+            --c-serif: 'Cormorant Garamond', Georgia, serif;
+            --c-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            --c-mono: 'DM Mono', ui-monospace, monospace;
+
+            --c-r-md: 12px;
+            --c-r-lg: 14px;
+            --c-r-xl: 18px;
+            --c-r-check: 7px;
+            --c-r-pill: 999px;
+            --c-pad-x: 18px;
+            --c-tap: 44px;
+            --c-max-w: 480px;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { margin: 0; height: 100%; }
+        body {
+            background: var(--c-bg);
+            color: var(--c-text);
+            font-family: var(--c-sans);
+            -webkit-font-smoothing: antialiased;
+            -webkit-text-size-adjust: 100%;
+        }
+        a { color: var(--c-violet-pale); }
+        button { font-family: inherit; }
+        :focus-visible { outline: 2px solid var(--c-violet-pale); outline-offset: 2px; }
+        .app {
+            max-width: var(--c-max-w);
+            margin: 0 auto;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .kicker {
+            font-family: var(--c-mono);
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--c-text-3);
+        }
+        .press { transition: transform .12s ease, background-color .2s ease; }
+        .press:active { transform: scale(.97); }
+        .head {
+            flex: none;
+            padding: 14px var(--c-pad-x) 10px;
+            padding-top: calc(14px + env(safe-area-inset-top));
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--c-border-2);
+        }
+        .back {
+            flex: none;
+            width: var(--c-tap);
+            height: var(--c-tap);
+            border-radius: var(--c-r-md);
+            border: 1px solid var(--c-border);
+            background: var(--c-surface);
+            color: var(--c-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .back:hover { color: var(--c-text); }
+        .head-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .head h1 {
+            margin: 0;
+            font-family: var(--c-serif);
+            font-size: 26px;
+            line-height: 1.05;
+            font-weight: 700;
+        }
+        .scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px var(--c-pad-x) calc(20px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .scroll::-webkit-scrollbar { width: 0; }
+        .todo {
+            border-radius: var(--c-r-xl);
+            padding: 16px;
+            background: var(--c-accent-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .todo-head { display: flex; justify-content: space-between; align-items: baseline; }
+        .todo-head .kicker { color: var(--c-gold); }
+        .todo-count { font-size: 12px; color: var(--c-violet-pale); }
+        .check {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            text-align: left;
+            min-height: var(--c-tap);
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--c-text);
+            cursor: pointer;
+        }
+        .check-box {
+            flex: none;
+            width: 22px;
+            height: 22px;
+            border-radius: var(--c-r-check);
+            border: 2px solid var(--c-check);
+            color: var(--c-white);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .check-text { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+        .check[aria-pressed="true"] .check-box { background: var(--c-violet); border-color: var(--c-violet); }
+        .check[aria-pressed="true"] .check-text { color: var(--c-text-3); }
+        @keyframes c-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        .check-box.pop { animation: c-pop .25s ease both; }
+        .livrable { margin: 0; padding-top: 4px; font-size: 13px; line-height: 1.45; color: var(--c-text-2); }
+        .livrable strong { color: var(--c-white); }
+        .empty-note { margin: 0; font-size: 14px; color: var(--c-text-3); }
+        .block { display: flex; flex-direction: column; gap: 8px; }
+        .block .kicker { color: var(--c-violet-text); }
+        .seen p { margin: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+        .seen strong { color: var(--c-white); }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: var(--c-tap);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 0 14px;
+            border-radius: var(--c-r-pill);
+            background: var(--c-chip);
+            color: var(--c-chip-text);
+        }
+        .chip:hover { color: var(--c-white); }
+        .nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 4px; }
+        .nav a {
+            text-decoration: none;
+            color: var(--c-text);
+            border-radius: var(--c-r-lg);
+            padding: 12px 14px;
+            min-height: 56px;
+            background: var(--c-surface);
+            border: 1px solid var(--c-border-3);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .nav a.next { text-align: right; grid-column: 2; }
+        .nav a:hover { color: var(--c-text); }
+        .nav small { font-size: 11px; color: var(--c-text-3); }
+        .nav span { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .page-msg {
+            margin: auto;
+            padding: 24px var(--c-pad-x);
+            text-align: center;
+            color: var(--c-text-3);
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            align-items: center;
+        }
+        .page-msg a {
+            min-height: var(--c-tap);
+            display: inline-flex;
+            align-items: center;
+            padding: 0 18px;
+            border-radius: var(--c-r-md);
+            border: 1px solid var(--c-border);
+            background: var(--c-surface);
+            color: var(--c-text);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <main id="app" class="app" aria-busy="true"></main>
+    <script src="/assets/js/eleve-guard.js"></script>
+    <script src="/assets/js/cours-core.js"></script>
+    <script src="/cours.js"></script>
+</body>
+</html>

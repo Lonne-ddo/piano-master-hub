@@ -15,7 +15,7 @@
     <!-- Fonts : préconnect pour éviter le FOUT, puis chargement du Cormorant + Plus Jakarta -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
 
     <!-- Design system Master Hub (tokens + utility classes) -->
     <link rel="stylesheet" href="/assets/css/design-system.css">
@@ -595,6 +595,148 @@
             .mh-onboard .mh-onboard-name { opacity: 1 !important; }
             .mh-onboard-caret, .ob-particle { display: none !important; }
         }
+
+        /* ── Accueil élève (maquette « Accueil » : sessions, à faire, mes cours) ── */
+        :root {
+            --d-bg: #0E0E16;
+            --d-surface: #16151F;
+            --d-surface-2: #13121B;
+            --d-accent-soft: #221D33;
+            --d-chip: #2A2340;
+            --d-chip-text: #E2DAFC;
+            --d-violet: #7255DC;
+            --d-violet-text: #B7A4F5;
+            --d-violet-pale: #C9BBF8;
+            --d-gold: #E8B04A;
+            --d-gold-ink: #1A1408;
+            --d-gold-ink-2: #4A3608;
+            --d-gold-pale: #F6E7C4;
+            --d-text: #ECEAF4;
+            --d-text-2: #D9D6E6;
+            --d-text-3: #A6A3B8;
+            --d-white: #FFFFFF;
+            --d-border: #2A2838;
+            --d-border-2: #1F1D2A;
+            --d-border-3: #24222F;
+            --d-check: #5A5672;
+            --d-track: #2E2B3D;
+            --d-mark: rgba(232, 176, 74, 0.32);
+            --d-serif: 'Cormorant Garamond', Georgia, serif;
+            --d-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            --d-mono: 'DM Mono', ui-monospace, monospace;
+            --d-r-md: 12px;
+            --d-r-lg: 14px;
+            --d-r-xl: 16px;
+            --d-r-2xl: 18px;
+            --d-tap: 44px;
+        }
+        body.is-dash { background: var(--d-bg); color: var(--d-text); }
+        body.is-dash #bg-canvas,
+        body.is-dash .mh-header { display: none; }
+        body.is-dash .mh-container { padding-top: calc(18px + env(safe-area-inset-top)); }
+        .mh-dash { display: flex; flex-direction: column; gap: 14px; font-family: var(--d-sans); }
+        .dash-head { display: flex; flex-direction: column; gap: 2px; }
+        .dash-hello { margin: 0; font-family: var(--d-serif); font-size: 32px; line-height: 1; font-weight: 700; color: var(--d-text); }
+        .dash-kicker { font-family: var(--d-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--d-text-3); }
+        .dash-kicker--dark { color: var(--d-gold-ink-2); }
+        .dash-kicker--violet { color: var(--d-violet-text); }
+        .dash-kicker--gold { color: var(--d-gold); }
+        .dash-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        .press { transition: transform .12s ease; }
+        .press:active { transform: scale(.97); }
+
+        .dash-next {
+            border-radius: var(--d-r-2xl); padding: 16px; background: var(--d-gold); color: var(--d-gold-ink);
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        }
+        .dash-next.is-loading { background: var(--d-surface); flex-direction: column; align-items: stretch; }
+        .dash-next-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .dash-next-date { font-family: var(--d-serif); font-size: 24px; font-weight: 700; line-height: 1.1; }
+        .dash-next-sub { font-size: 13px; color: var(--d-gold-ink-2); }
+        .dash-next-btn {
+            flex: none; height: var(--d-tap); padding: 0 14px; border-radius: var(--d-r-md); border: 0;
+            background: var(--d-gold-ink); color: var(--d-gold-pale); font-family: var(--d-sans); font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+
+        .dash-card {
+            border-radius: var(--d-r-2xl); padding: 16px; background: var(--d-surface); border: 1px solid var(--d-border-3);
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .dash-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+        .dash-meta { font-size: 13px; color: var(--d-text-3); }
+        .dash-dots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+        .dash-dot { text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: var(--d-tap); justify-content: center; }
+        .dash-dot-bar { width: 100%; height: 6px; border-radius: 6px; background: var(--d-track); }
+        .dash-dot-bar.is-done { background: var(--d-violet); }
+        .dash-dot-bar.is-next { background: var(--d-gold); }
+        .dash-dot-date { font-family: var(--d-mono); font-size: 10px; color: var(--d-text-3); }
+        .dash-note { margin: 0; font-size: 13px; color: var(--d-text-2); }
+
+        .dash-todo { border-radius: var(--d-r-2xl); padding: 16px; background: var(--d-accent-soft); display: flex; flex-direction: column; gap: 10px; }
+        .dash-done { font-size: 12px; color: var(--d-violet-pale); }
+        .dash-todo-title { margin: 0; font-family: var(--d-serif); font-size: 22px; font-weight: 700; line-height: 1.1; color: var(--d-text); }
+        .dash-check {
+            display: flex; gap: 12px; align-items: flex-start; text-align: left; min-height: var(--d-tap); padding: 0; border: 0;
+            background: transparent; color: var(--d-text); font-family: var(--d-sans); cursor: pointer;
+        }
+        .dash-check-box {
+            flex: none; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--d-check);
+            color: var(--d-white); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+        }
+        .dash-check-text { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+        .dash-check[aria-pressed="true"] .dash-check-box { background: var(--d-violet); border-color: var(--d-violet); }
+        .dash-check[aria-pressed="true"] .dash-check-text { color: var(--d-text-3); }
+        @keyframes d-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        .dash-check-box.pop { animation: d-pop .25s ease both; }
+        .dash-livrable { margin: 0; font-size: 13px; line-height: 1.45; color: var(--d-text-2); }
+        .dash-livrable strong { color: var(--d-white); }
+        .dash-link { font-size: 13px; font-weight: 600; text-decoration: none; color: var(--d-violet-pale); min-height: var(--d-tap); display: inline-flex; align-items: center; }
+        .dash-empty { margin: 0; font-size: 14px; color: var(--d-text-3); }
+        .dash-empty--pad { padding: 18px 14px; }
+
+        .dash-section { display: flex; flex-direction: column; gap: 10px; }
+        .dash-h2 { margin: 0; font-family: var(--d-serif); font-size: 24px; font-weight: 700; color: var(--d-text); }
+        .dash-search {
+            display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: var(--d-r-lg);
+            background: var(--d-surface); border: 1px solid var(--d-border); color: var(--d-text-3);
+        }
+        .dash-search:focus-within { border-color: var(--d-violet); }
+        .dash-search input {
+            flex: 1; min-width: 0; height: 42px; border: 0; outline: none; background: transparent;
+            color: var(--d-text); font-family: var(--d-sans); font-size: 16px;
+        }
+        .dash-search input::placeholder { color: var(--d-text-3); }
+        #cours-list-zone { display: flex; flex-direction: column; gap: 12px; }
+        .dash-group { display: flex; flex-direction: column; gap: 6px; }
+        .dash-list { display: flex; flex-direction: column; border-radius: var(--d-r-xl); background: var(--d-surface-2); border: 1px solid var(--d-border-2); overflow: hidden; }
+        .dash-row {
+            text-decoration: none; color: var(--d-text); min-height: 56px; padding: 10px 14px;
+            display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--d-border-2);
+        }
+        .dash-row:first-child { border-top: 0; }
+        .dash-row:hover { color: var(--d-text); background: var(--d-surface); }
+        .dash-row > svg { flex: none; color: var(--d-text-3); }
+        .dash-row-date { flex: none; width: 50px; white-space: nowrap; font-family: var(--d-mono); font-size: 11px; color: var(--d-violet-text); }
+        .dash-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .dash-row-title { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+        .dash-row-sub { font-size: 12px; color: var(--d-text-3); overflow-wrap: anywhere; }
+        .mh-dash mark { background: var(--d-mark); color: var(--d-white); border-radius: 3px; padding: 0 1px; }
+        .dash-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .dash-chip {
+            text-decoration: none; font-size: 13px; min-height: var(--d-tap); padding: 0 13px; border-radius: 999px;
+            background: var(--d-chip); color: var(--d-chip-text); display: inline-flex; align-items: center;
+        }
+        .dash-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .dash-tool {
+            text-decoration: none; color: var(--d-text); border-radius: var(--d-r-xl); padding: 14px;
+            background: var(--d-surface); border: 1px solid var(--d-border-3); display: flex; flex-direction: column; gap: 4px;
+        }
+        .dash-tool:hover { color: var(--d-text); }
+        .dash-tool-title { font-weight: 700; font-size: 15px; }
+        .dash-tool-sub { font-size: 12px; color: var(--d-text-3); }
+        @media (prefers-reduced-motion: reduce) {
+            .press, .dash-check-box.pop { transition: none; animation: none; }
+        }
     </style>
 </head>
 <body>
@@ -618,6 +760,7 @@
         <div id="footer"></div>
     </div>
 
+    <script src="/assets/js/cours-core.js"></script>
     <script>
     // ──────────────────────────────────────────────
     //  Helpers
@@ -841,26 +984,39 @@
         // Animation de bienvenue (1ère visite). Non bloquant : l'overlay se
         // superpose au dashboard qui se construit derrière. Skip si déjà vu.
         maybePlayOnboarding(eleve);
+        document.body.classList.add('is-dash');
 
         var greeting = document.getElementById("greeting");
-        greeting.innerHTML = '<span class="mh-greeting">Bonjour ' + escapeHtml(eleve.display) + ' 👋</span>';
+        if (greeting) greeting.innerHTML = '';
 
         var content = document.getElementById("content");
         content.innerHTML =
-            '<div id="impersonation-banner-host"></div>' +
-            '<div class="mh-stack mh-stagger" style="margin-top:24px">' +
-                '<div id="hero-zone"></div>' +
-                '<div id="seances-zone"></div>' +
+            '<div class="mh-dash">' +
+                '<div id="impersonation-banner-host"></div>' +
+                '<header class="dash-head">' +
+                    '<span class="dash-kicker">Master Hub</span>' +
+                    '<h1 class="dash-hello">Salut ' + escapeHtml(eleve.display) + '</h1>' +
+                '</header>' +
+                '<div id="next-zone"></div>' +
+                '<div id="booking-cta-wrap"></div>' +
+                '<div id="session-zone"></div>' +
+                '<div id="todo-zone"></div>' +
+                '<section class="dash-section" aria-labelledby="mes-cours-title">' +
+                    '<h2 class="dash-h2" id="mes-cours-title">Mes cours</h2>' +
+                    '<label class="dash-search">' + DASH_ICONS.search +
+                        '<span class="dash-sr">Rechercher dans mes cours</span>' +
+                        '<input type="search" id="dash-search" placeholder="dim7, renversement, Amazing Grace…" autocomplete="off" enterkeyhint="search">' +
+                    '</label>' +
+                    '<div id="cours-list-zone" aria-live="polite"></div>' +
+                '</section>' +
                 '<div id="analyse-zone"></div>' +
-            '</div>' +
-            '<div class="mh-section">' +
-                '<div class="mh-section-label">Ressources</div>' +
-                '<div class="mh-grid-2 mh-stagger" id="resources-grid"></div>' +
-            '</div>' +
-            '<div class="mh-booking-cta-wrap" id="booking-cta-wrap"></div>';
+                '<div class="dash-tools" id="tools-grid"></div>' +
+                '<div id="links-zone"></div>' +
+            '</div>';
 
+        document.getElementById('dash-search').addEventListener('input', onDashQuery);
         renderImpersonationBanner(eleve);
-        renderResourceCards(eleve);
+        renderToolCards();
         renderBookingCta(eleve);
         renderFooter();
         renderDynamicSkeleton();
@@ -1250,356 +1406,325 @@
     }
 
     // ──────────────────────────────────────────────
-    //  Skeletons & data fetch
+    //  Accueil élève (maquette « Accueil élève ») : prochain cours, session,
+    //  à faire, mes cours (+ recherche), notions et outils.
+    //  Données : GET /api/eleves/{slug}/seances (sessions + séances, jamais
+    //  de note coach), /public (lien Telegram), /data/notions.json.
+    //  Devoirs cochés : localStorage uniquement (MHCours), aucune écriture API.
     // ──────────────────────────────────────────────
+    var _dash = { eleve: null, data: null, error: false, notions: null, query: '', links: null };
+
+    var DASH_ICONS = {
+        search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>',
+        chevron: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>'
+    };
+
     function renderDynamicSkeleton() {
-        document.getElementById("hero-zone").innerHTML =
-            '<div class="mh-card mh-card-hero">' +
-                '<div class="mh-skeleton" style="width:45%; height:11px; margin-bottom:14px"></div>' +
-                '<div class="mh-skeleton" style="width:60%; height:18px"></div>' +
-                '<div class="mh-skeleton" style="width:100%; height:2px; margin:14px 0 18px"></div>' +
-                '<div class="mh-section-label">Devoirs à préparer</div>' +
-                '<div class="mh-skeleton" style="width:85%"></div>' +
-                '<div class="mh-skeleton" style="width:65%"></div>' +
-                '<div class="mh-skeleton" style="width:90%; margin-bottom:0"></div>' +
-            '</div>';
-        document.getElementById("seances-zone").innerHTML =
-            '<div class="mh-card">' +
-                '<div class="mh-section-label">Mes séances</div>' +
-                '<div class="mh-skeleton" style="width:55%; height:16px; margin-bottom:14px"></div>' +
-                '<div class="mh-skeleton" style="width:92%"></div>' +
-                '<div class="mh-skeleton" style="width:70%; margin-bottom:0"></div>' +
-            '</div>';
+        var sk = function (w, h) { return '<div class="mh-skeleton" style="width:' + w + ';height:' + (h || 12) + 'px"></div>'; };
+        document.getElementById('next-zone').innerHTML = '<section class="dash-next is-loading" aria-busy="true">' + sk('40%', 11) + sk('70%', 22) + '</section>';
+        document.getElementById('session-zone').innerHTML = '';
+        document.getElementById('todo-zone').innerHTML = '<section class="dash-todo" aria-busy="true">' + sk('30%', 11) + sk('80%', 18) + sk('90%') + sk('70%') + '</section>';
+        document.getElementById('cours-list-zone').innerHTML = '<div class="dash-list">' + '<div class="dash-row">' + sk('85%') + '</div><div class="dash-row">' + sk('70%') + '</div></div>';
     }
 
     function fetchDashboardData(eleve) {
-        fetch('/api/eleves/' + eleve.slug + '/public', { credentials: 'include' })
-            .then(function(r) {
-                if (r.status === 401) {
-                    var err = new Error('unauthorized');
-                    err.unauthorized = true;
-                    throw err;
-                }
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                return r.json();
-            })
-            .then(function(data) {
-                renderHero(data && data.stats, data && data.derniere_seance);
-                fetchSeances(eleve.slug);
-                renderResourceCards(eleve, data);
-            })
-            .catch(function(e) {
-                if (e && e.unauthorized) {
-                    renderLoginEmail('expired');
-                    return;
-                }
-                console.error('[espace] fetch failed:', e && e.message ? e.message : e);
-                document.getElementById("hero-zone").innerHTML =
-                    '<div class="mh-card mh-card-hero">' +
-                        '<p class="mh-empty">Données momentanément indisponibles. Réessaie plus tard.</p>' +
-                    '</div>';
-                document.getElementById("seances-zone").innerHTML = '';
-            });
-    }
-
-    var _lastDerniereSeance = null;
-    var _lastStats = null;
-    // Historique des séances (plus récente d'abord) ; null = pas encore chargé.
-    var _lastSeances = null;
-    var _seancesError = false;
-
-    // Liste affichée (plus récente d'abord). Élève suivi avant l'historique :
-    // on retombe sur la dernière séance connue (derniere_seance).
-    function seancesList() {
-        var list = Array.isArray(_lastSeances) ? _lastSeances.slice() : [];
-        var d = _lastDerniereSeance;
-        if (!list.length && d && (d.titre || (d.resume && d.resume.length) || (d.devoirs && d.devoirs.length))) {
-            list.push({ n: null, date: d.date, titre: d.titre, resume: d.resume, devoirs: d.devoirs, livrable: '' });
-        }
-        return list;
-    }
-
-    function cleanList(v) {
-        return Array.isArray(v) ? v.filter(Boolean) : [];
-    }
-
-    // ──────────────────────────────────────────────
-    //  Hero card : dernière séance (devoirs + livrable)
-    // ──────────────────────────────────────────────
-    function renderHero(stats, derniere) {
-        _lastStats = stats || null;
-        _lastDerniereSeance = derniere || null;
-        var zone = document.getElementById("hero-zone");
-        if (!zone) return;
-        // Le contenu dépend de l'historique : on garde le squelette tant
-        // qu'il n'est pas chargé.
-        if (_lastSeances === null && !_seancesError) return;
-
-        if (_seancesError) {
-            zone.innerHTML =
-                '<div class="mh-card mh-card-hero">' +
-                    '<p class="mh-empty">Données momentanément indisponibles. Réessaie plus tard.</p>' +
-                '</div>';
-            return;
-        }
-
-        var list = seancesList();
-        var latest = list.length ? list[0] : null;
-
-        // Accompagnement avec fin : « Jusqu'au <date_fin> » + barre de
-        // progression (% de temps écoulé entre date_debut et date_fin ;
-        // terminé → barre pleine violette). Sans fin : rien de plus.
-        var progressHtml = '';
-        var headDateHtml = '';
-        if (stats && stats.accompagnement !== 'sans_fin') {
-            var startMs = parseIsoMs(stats.date_debut);
-            var endMs = parseIsoMs(stats.date_fin);
-            var pct = 0;
-            var over = false;
-            if (startMs != null && endMs != null && endMs > startMs) {
-                var totalMs = endMs - startMs;
-                var nowMs = Date.now();
-                over = nowMs > endMs;
-                var elapsedMs = Math.min(Math.max(nowMs - startMs, 0), totalMs);
-                pct = (elapsedMs / totalMs) * 100;
-            } else if (typeof stats.progression_pct === 'number') {
-                pct = Math.max(0, Math.min(100, stats.progression_pct));
-            }
-            if (over) pct = 100;
-            var fillClass = 'mh-progress-fill' + (over ? ' mh-progress-fill--over' : '');
-            progressHtml = '<div class="mh-progress mh-hero-progress"><div class="' + fillClass + '" style="width:' + pct + '%"></div></div>';
-            if (stats.date_fin_label) {
-                headDateHtml = '<span class="mh-hero-head-date">Jusqu’au ' + escapeHtml(stats.date_fin_label) + '</span>';
-            }
-        }
-
-        if (!latest) {
-            zone.innerHTML =
-                '<div class="mh-card mh-card-hero">' +
-                    (headDateHtml ? '<div class="mh-hero-head mh-hero-head--end">' + headDateHtml + '</div>' : '') +
-                    '<h2 class="mh-title-hero mh-hero-title">Pas encore de séance publiée</h2>' +
-                    progressHtml +
-                    '<p class="mh-empty">Tes devoirs apparaîtront ici après ton prochain cours.</p>' +
-                '</div>';
-            return;
-        }
-
-        // « Séance N · <date> » : n de la séance (antérieures incluses),
-        // repli sur le compteur des stats.
-        var n = latest.n != null ? latest.n
-            : (stats && stats.nb_seances != null ? stats.nb_seances : (stats && stats.nb_cours));
-        var labelParts = [];
-        if (n) labelParts.push('Séance ' + n);
-        if (latest.date) labelParts.push(formatDate(latest.date));
-        var label = labelParts.length ? labelParts.join(' · ') : 'Dernière séance';
-        var titre = latest.titre ? String(latest.titre).trim() : '';
-
-        var devoirs = cleanList(latest.devoirs);
-        var devoirsHtml = devoirs.length
-            ? bulletsHtml(devoirs, 'gold')
-            : '<p class="mh-empty">Aucun devoir spécifique. Continue à pratiquer ce qu\'on a vu en cours.</p>';
-        var livrableHtml = latest.livrable
-            ? '<div class="mh-seance-livrable"><div class="mh-section-label">Livrable</div>' + escapeHtml(String(latest.livrable)) + '</div>'
-            : '';
-        var linkHtml = cleanList(latest.resume).length
-            ? '<button type="button" class="mh-seance-toggle mh-hero-resume-link" data-open-seance="0">' +
-                '<span>Voir le résumé de la séance</span>' + icon('arrow-down') +
-              '</button>'
-            : '';
-
-        zone.innerHTML =
-            '<div class="mh-card mh-card-hero">' +
-                '<div class="mh-hero-head">' +
-                    '<div class="mh-section-label">' + escapeHtml(label) + '</div>' +
-                    headDateHtml +
-                '</div>' +
-                (titre ? '<h2 class="mh-title-hero mh-hero-title">' + escapeHtml(titre) + '</h2>' : '') +
-                progressHtml +
-                '<div class="mh-section-label mh-hero-devoirs-label">Devoirs à préparer</div>' +
-                devoirsHtml +
-                livrableHtml +
-                linkHtml +
-            '</div>';
-        zone.onclick = onHeroResumeLink;
-    }
-
-    // « Voir le résumé de la séance » : déplie la séance dans « Mes séances »
-    // et défile jusqu'à elle.
-    function onHeroResumeLink(e) {
-        var btn = e.target.closest ? e.target.closest('[data-open-seance]') : null;
-        if (!btn) return;
-        var item = document.getElementById('seance-' + btn.getAttribute('data-open-seance'));
-        if (!item) return;
-        setSeanceOpen(item, true);
-        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        item.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-        var row = item.querySelector('.mh-seance-row');
-        if (row) row.focus({ preventScroll: true });
-    }
-
-    // ──────────────────────────────────────────────
-    //  Mes séances (historique, tout replié)
-    // ──────────────────────────────────────────────
-    function fetchSeances(slug) {
-        fetch('/api/eleves/' + encodeURIComponent(slug) + '/seances', { credentials: 'include' })
+        _dash.eleve = eleve;
+        fetch('/api/eleves/' + encodeURIComponent(eleve.slug) + '/seances', { credentials: 'include' })
             .then(function (r) {
+                if (r.status === 401) { var err = new Error('unauthorized'); err.unauthorized = true; throw err; }
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 return r.json();
             })
             .then(function (j) {
-                _seancesError = false;
-                _lastSeances = (j && Array.isArray(j.seances)) ? j.seances : [];
-                renderHero(_lastStats, _lastDerniereSeance);
-                renderSeances();
+                _dash.error = false;
+                _dash.data = { sessions: (j && j.sessions) || [], seances: (j && j.seances) || [] };
+                renderDashboard();
             })
             .catch(function (e) {
+                if (e && e.unauthorized) { renderLoginEmail('expired'); return; }
                 console.error('[espace] seances fetch failed:', e && e.message ? e.message : e);
-                _seancesError = true;
-                renderHero(_lastStats, _lastDerniereSeance);
-                var zone = document.getElementById('seances-zone');
-                if (zone) zone.innerHTML = '';
+                _dash.error = true;
+                renderDashboard();
             });
+        fetch('/api/eleves/' + encodeURIComponent(eleve.slug) + '/public', { credentials: 'include' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) { _dash.links = (j && j.links) || null; renderLinks(); })
+            .catch(function () { /* liens facultatifs */ });
+        fetch('/data/notions.json', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+                _dash.notions = (j && Array.isArray(j.notions)) ? j.notions : [];
+                renderToolCards();
+                if (_dash.query) renderCoursList();
+            })
+            .catch(function () { _dash.notions = []; });
     }
 
-    function bulletsHtml(items, accent) {
-        var html = '<ul class="mh-bullets mh-bullets-' + accent + '">';
-        for (var i = 0; i < items.length; i++) {
-            html += '<li>' + escapeHtml(String(items[i])) + '</li>';
+    function renderDashboard() {
+        renderNextCard();
+        renderSessionCard();
+        renderTodoCard();
+        renderCoursList();
+    }
+
+    // ── Prochain cours ────────────────────────────
+    function renderNextCard() {
+        var zone = document.getElementById('next-zone');
+        if (!zone || !_dash.data) { if (zone && _dash.error) zone.innerHTML = ''; return; }
+        var next = MHCours.nextCours(_dash.data.sessions);
+        if (next) {
+            zone.innerHTML =
+                '<section class="dash-next">' +
+                    '<div class="dash-next-text">' +
+                        '<span class="dash-kicker dash-kicker--dark">Prochain cours · Session ' + next.session + '</span>' +
+                        '<span class="dash-next-date">' + MHCours.escapeHtml(MHCours.fmtNext(next.date, next.heure)) + '</span>' +
+                    '</div>' +
+                    '<button type="button" class="dash-next-btn press" data-booking aria-expanded="false" aria-controls="koalendar-section">Changer</button>' +
+                '</section>';
+        } else {
+            zone.innerHTML =
+                '<section class="dash-next">' +
+                    '<div class="dash-next-text">' +
+                        '<span class="dash-kicker dash-kicker--dark">Prochain cours</span>' +
+                        '<span class="dash-next-date">Aucun cours prévu</span>' +
+                        '<span class="dash-next-sub">Choisis ton prochain créneau.</span>' +
+                    '</div>' +
+                    '<button type="button" class="dash-next-btn press" data-booking aria-expanded="false" aria-controls="koalendar-section">Réserver</button>' +
+                '</section>';
         }
-        return html + '</ul>';
+        zone.querySelector('[data-booking]').addEventListener('click', toggleBooking);
     }
 
-    // Ligne repliée : date + titre. Dépliée : devoirs → livrable → résumé.
-    function seanceItemHtml(s, index) {
-        var titre = s.titre ? String(s.titre).trim() : 'Séance';
-        var date = s.date ? formatDate(s.date) : '';
-        var resume = cleanList(s.resume);
-        var devoirs = cleanList(s.devoirs);
-        var body = '';
-        if (devoirs.length) {
-            body += '<div class="mh-seance-devoirs">' +
-                '<div class="mh-section-label mh-hero-devoirs-label">Devoirs</div>' +
-                bulletsHtml(devoirs, 'gold') +
-            '</div>';
-        }
-        if (s.livrable) {
-            body += '<div class="mh-seance-livrable"><div class="mh-section-label">Livrable</div>' + escapeHtml(String(s.livrable)) + '</div>';
-        }
-        if (resume.length) {
-            body += '<div class="mh-seance-resume"><div class="mh-section-label">Résumé</div>' + bulletsHtml(resume, 'violet') + '</div>';
-        }
-        if (!body) body = '<p class="mh-empty">Pas de détail pour cette séance.</p>';
-        var bid = 'seance-body-' + index;
-        return '<article class="mh-seance" id="seance-' + index + '">' +
-                '<button type="button" class="mh-seance-row" aria-expanded="false" aria-controls="' + bid + '">' +
-                    (date ? '<span class="mh-seance-date">' + escapeHtml(date) + '</span>' : '') +
-                    '<span class="mh-seance-title">' + escapeHtml(titre) + '</span>' +
-                    icon('chevron-down') +
-                '</button>' +
-                '<div class="mh-seance-body" id="' + bid + '" hidden>' + body + '</div>' +
-            '</article>';
-    }
-
-    function setSeanceOpen(item, open) {
-        var row = item.querySelector('.mh-seance-row');
-        var body = item.querySelector('.mh-seance-body');
-        if (!row || !body) return;
-        row.setAttribute('aria-expanded', open ? 'true' : 'false');
-        body.hidden = !open;
-    }
-
-    // Déplier / replier une séance (délégation sur la zone)
-    function onSeanceToggle(e) {
-        var row = e.target.closest ? e.target.closest('.mh-seance-row') : null;
-        if (!row) return;
-        setSeanceOpen(row.closest('.mh-seance'), row.getAttribute('aria-expanded') !== 'true');
-    }
-
-    function renderSeances() {
-        var zone = document.getElementById('seances-zone');
+    // ── Session (frise des 8 cours) ───────────────
+    function renderSessionCard() {
+        var zone = document.getElementById('session-zone');
         if (!zone) return;
-        var list = seancesList();
-        // Aucune séance publiée : pas de section (la carte du haut le dit).
-        if (!list.length) { zone.innerHTML = ''; return; }
-        var html = '<div class="mh-card">' +
-            '<div class="mh-hero-head">' +
-                '<div class="mh-section-label">Mes séances</div>' +
-                '<span class="mh-inline-stat">' + list.length + (list.length > 1 ? ' séances' : ' séance') + '</span>' +
-            '</div>' +
-            '<div class="mh-seances-list">';
-        for (var i = 0; i < list.length; i++) html += seanceItemHtml(list[i], i);
-        zone.innerHTML = html + '</div></div>';
-        zone.onclick = onSeanceToggle;
+        var d = _dash.data;
+        if (!d || !d.sessions.length) { zone.innerHTML = ''; return; }
+        var slug = _dash.eleve.slug;
+        var sess = MHCours.displaySession(d.sessions);
+        var state = MHCours.sessionState(sess);
+        var next = MHCours.nextCours(d.sessions);
+        var published = 0;
+        var dots = sess.cours.map(function (c) {
+            var s = MHCours.seanceFor(d.seances, sess.n, c.n);
+            if (s) published++;
+            var isNext = next && next.session === sess.n && next.cours === c.n;
+            var cls = s ? 'is-done' : (isNext ? 'is-next' : '');
+            var when = c.date ? MHCours.fmtLong(c.date) : 'date à venir';
+            var aria = 'Cours ' + c.n + ', ' + when + (s ? ', ' + s.titre : (isNext ? ', prochain cours' : ''));
+            var inner = '<span class="dash-dot-bar ' + cls + '"></span><span class="dash-dot-date">' + MHCours.escapeHtml(MHCours.fmtDot(c.date)) + '</span>';
+            return s
+                ? '<a class="dash-dot" href="' + MHCours.coursUrl(slug, s.id) + '" aria-label="' + MHCours.escapeHtml(aria) + '">' + inner + '</a>'
+                : '<span class="dash-dot" role="img" aria-label="' + MHCours.escapeHtml(aria) + '">' + inner + '</span>';
+        }).join('');
+        var later = null;
+        d.sessions.forEach(function (x) { if (!later && x.n > sess.n && MHCours.sessionState(x) === 'à venir' && x.cours[0].date) later = x; });
+        var note = '';
+        if (later) note = 'Session ' + later.n + ' : 8 cours à partir du ' + MHCours.fmtDayMonth(later.cours[0].date) + '.';
+        else if (state === 'terminée') note = 'Session terminée : réserve ton prochain cours pour continuer.';
+        zone.innerHTML =
+            '<section class="dash-card dash-session">' +
+                '<div class="dash-card-head">' +
+                    '<span class="dash-kicker dash-kicker--violet">Session ' + sess.n + ' · ' + state + '</span>' +
+                    '<span class="dash-meta">' + published + ' cours sur ' + sess.cours.length + '</span>' +
+                '</div>' +
+                '<div class="dash-dots">' + dots + '</div>' +
+                (note ? '<p class="dash-note">' + MHCours.escapeHtml(note) + '</p>' : '') +
+            '</section>';
     }
 
-    function formatDate(iso) {
-        if (!iso) return "";
-        var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
-        if (!m) return iso;
-        var months = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-        return parseInt(m[3], 10) + " " + months[parseInt(m[2], 10) - 1] + " " + m[1];
-    }
-
-    // ──────────────────────────────────────────────
-    //  Ressources (grid 2-col)
-    // ──────────────────────────────────────────────
-    function renderResourceCards(eleve, data) {
-        var grid = document.getElementById("resources-grid");
-        if (!grid) return;
-        var slug = eleve.slug;
-
-        var telegramUrl = data && data.links && data.links.telegram;
-
-        var html = '';
-
-        // 1. Telegram — neutral
-        if (telegramUrl) {
-            html += resourceCardHtml(telegramUrl, 'ti-brand-telegram', 'neutral', 'Telegram', 'Discussions avec Lonne', true);
+    // ── À faire (devoirs du dernier cours publié) ─
+    function renderTodoCard() {
+        var zone = document.getElementById('todo-zone');
+        if (!zone) return;
+        if (_dash.error) {
+            zone.innerHTML = '<section class="dash-todo"><p class="dash-empty">Tes cours sont momentanément indisponibles. Réessaie plus tard.</p></section>';
+            return;
         }
-        // 4. Outils — teal (lien interne)
-        html += resourceCardHtml('/outils?eleve=' + encodeURIComponent(slug), 'ti-tool', 'teal', 'Outils', 'Exercices interactifs', false);
-        // 4b. Notions — violet (fiches de cours, lien interne)
-        html += resourceCardHtml('/notions?eleve=' + encodeURIComponent(slug), 'ti-book', 'violet', 'Notions', 'Fiches de cours', false);
-        // 5. Cours vidéo (Bonzai) — pink
-        html += resourceCardHtml('https://www.bonzai.pro/Lonne/shop/lvgv_2905/piano-master', 'ti-player-play', 'pink', 'Cours vidéo', 'Accès Bonzai', true);
-        // 6. Cours en live (Discord) — gold (id explicite pour le deeplink mobile)
-        html += '<a class="mh-card mh-card-stack" id="card-live" href="https://discord.gg/KtJF8dPT" target="_blank" rel="noopener noreferrer" aria-label="Cours en live sur Discord">' +
-            '<div class="mh-icon-box gold">' + icon('bolt') + '</div>' +
-            '<div class="mh-card-title">Cours en live</div>' +
-            '<div class="mh-card-sub">Discord</div>' +
-        '</a>';
+        var d = _dash.data;
+        if (!d) return;
+        var latest = MHCours.chronological(d.seances).pop();
+        if (!latest) {
+            zone.innerHTML =
+                '<section class="dash-todo">' +
+                    '<span class="dash-kicker dash-kicker--gold">À faire</span>' +
+                    '<p class="dash-empty">Tes devoirs apparaîtront ici après ton premier cours.</p>' +
+                '</section>';
+            return;
+        }
+        var slug = _dash.eleve.slug;
+        var devoirs = latest.devoirs || [];
+        var done = MHCours.readDone(slug, latest.id);
+        var items = devoirs.map(function (t, i) {
+            var on = done.indexOf(i) !== -1;
+            return '<button type="button" class="dash-check press" data-index="' + i + '" aria-pressed="' + on + '">' +
+                '<span class="dash-check-box">' + (on ? '✓' : '') + '</span>' +
+                '<span class="dash-check-text">' + MHCours.escapeHtml(t) + '</span>' +
+            '</button>';
+        }).join('');
+        zone.innerHTML =
+            '<section class="dash-todo">' +
+                '<div class="dash-card-head">' +
+                    '<span class="dash-kicker dash-kicker--gold">À faire</span>' +
+                    '<span class="dash-done" id="dash-done">' + todoLabel(latest) + '</span>' +
+                '</div>' +
+                '<h2 class="dash-todo-title">' + MHCours.escapeHtml(MHCours.coursLabel(latest) + ' · ' + latest.titre) + '</h2>' +
+                (items || '<p class="dash-empty">Pas de devoir pour ce cours.</p>') +
+                (latest.livrable ? '<p class="dash-livrable"><strong>À m\'envoyer</strong> · ' + MHCours.escapeHtml(MHCours.lowerFirst(latest.livrable)) + '</p>' : '') +
+                '<a class="dash-link" href="' + MHCours.coursUrl(slug, latest.id) + '">Voir le résumé du cours →</a>' +
+            '</section>';
+        Array.prototype.forEach.call(zone.querySelectorAll('.dash-check'), function (btn) {
+            btn.addEventListener('click', function () {
+                var on = MHCours.toggleDone(slug, latest.id, Number(btn.getAttribute('data-index')));
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                var box = btn.querySelector('.dash-check-box');
+                box.textContent = on ? '✓' : '';
+                box.classList.toggle('pop', on);
+                document.getElementById('dash-done').textContent = todoLabel(latest);
+            });
+        });
+    }
 
-        grid.innerHTML = html;
+    function todoLabel(s) {
+        var total = (s.devoirs || []).length;
+        if (!total) return '';
+        var done = MHCours.readDone(_dash.eleve.slug, s.id).filter(function (i) { return i < total; }).length;
+        return done + ' / ' + total + ' faits';
+    }
 
-        // Discord deeplink sur mobile (fallback web après 800 ms)
-        var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        if (isMobile) {
-            var cardLive = document.getElementById("card-live");
-            if (cardLive) {
-                cardLive.addEventListener("click", function(e) {
-                    e.preventDefault();
-                    window.location.href = "discord://channels/KtJF8dPT";
-                    setTimeout(function() { window.open("https://discord.gg/KtJF8dPT", "_blank", "noopener"); }, 800);
-                });
+    // ── Mes cours : groupés par session, recherche ─
+    function coursRowHtml(s, q) {
+        var slug = _dash.eleve.slug;
+        var sub = MHCours.escapeHtml(MHCours.coursLabel(s));
+        if (q && !MHCours.matchRanges(s.titre, q).length) {
+            var fields = [].concat(s.resume || [], s.devoirs || [], s.livrable ? [s.livrable] : []);
+            for (var i = 0; i < fields.length; i++) {
+                var ex = MHCours.excerpt(fields[i], q);
+                if (ex) { sub += ' · ' + ex; break; }
             }
         }
-    }
-
-    function resourceCardHtml(href, iconClass, accent, title, sub, external) {
-        var ext = external
-            ? ' target="_blank" rel="noopener noreferrer"'
-            : '';
-        return '<a class="mh-card mh-card-stack" href="' + escapeHtml(href) + '"' + ext + ' aria-label="' + escapeHtml(title) + '">' +
-            '<div class="mh-icon-box ' + accent + '">' + icon(iconClass.replace(/^ti-/, '')) + '</div>' +
-            '<div class="mh-card-title">' + escapeHtml(title) + '</div>' +
-            '<div class="mh-card-sub">' + escapeHtml(sub) + '</div>' +
+        return '<a class="dash-row" href="' + MHCours.coursUrl(slug, s.id) + '">' +
+            '<span class="dash-row-date">' + MHCours.escapeHtml(MHCours.fmtShort(s.date)) + '</span>' +
+            '<span class="dash-row-body">' +
+                '<span class="dash-row-title">' + (q ? MHCours.highlight(s.titre, q) : MHCours.escapeHtml(s.titre)) + '</span>' +
+                '<span class="dash-row-sub">' + sub + '</span>' +
+            '</span>' +
+            DASH_ICONS.chevron +
         '</a>';
     }
 
+    function seanceMatches(s, q) {
+        var fields = [s.titre].concat(s.resume || [], s.devoirs || [], s.livrable ? [s.livrable] : []);
+        for (var i = 0; i < fields.length; i++) if (MHCours.matchRanges(fields[i], q).length) return true;
+        return false;
+    }
+
+    function renderCoursList() {
+        var zone = document.getElementById('cours-list-zone');
+        if (!zone || !_dash.data) { if (zone && _dash.error) zone.innerHTML = ''; return; }
+        var d = _dash.data;
+        var q = _dash.query.trim();
+        var recent = MHCours.chronological(d.seances).reverse();
+
+        if (q) {
+            var hits = recent.filter(function (s) { return seanceMatches(s, q); });
+            var notionHits = (_dash.notions || []).filter(function (n) {
+                return n.fiche && MHCours.matchRanges(n.name, q).length;
+            });
+            var html = '';
+            if (hits.length) {
+                html += '<div class="dash-group"><span class="dash-kicker">Cours</span><div class="dash-list">' +
+                    hits.map(function (s) { return coursRowHtml(s, q); }).join('') + '</div></div>';
+            }
+            if (notionHits.length) {
+                html += '<div class="dash-group"><span class="dash-kicker">Fiches notions</span><div class="dash-chips">' +
+                    notionHits.map(function (n) {
+                        return '<a class="dash-chip" href="' + MHCours.ficheUrl(_dash.eleve.slug, n.id) + '">' + MHCours.highlight(n.name, q) + '</a>';
+                    }).join('') + '</div></div>';
+            }
+            if (!html) {
+                html = '<div class="dash-list"><p class="dash-empty dash-empty--pad">Rien trouvé pour « ' + MHCours.escapeHtml(q) + ' ». Essaie un autre mot.</p></div>';
+            }
+            zone.innerHTML = html;
+            return;
+        }
+
+        if (!recent.length) {
+            zone.innerHTML = '<div class="dash-list"><p class="dash-empty dash-empty--pad">Tes cours apparaîtront ici après ta première séance.</p></div>';
+            return;
+        }
+        if (!d.sessions.length) {
+            zone.innerHTML = '<div class="dash-list">' + recent.map(function (s) { return coursRowHtml(s, ''); }).join('') + '</div>';
+            return;
+        }
+        var groups = '';
+        d.sessions.slice().reverse().forEach(function (sess) {
+            var items = recent.filter(function (s) { return s.session === sess.n; });
+            if (!items.length) return;
+            var dates = sess.cours.map(function (c) { return c.date; }).filter(Boolean);
+            var range = dates.length ? ' · ' + MHCours.fmtShort(dates[0]) + ' → ' + MHCours.fmtShort(dates[dates.length - 1]) : '';
+            groups += '<div class="dash-group"><span class="dash-kicker">Session ' + sess.n + MHCours.escapeHtml(range) + '</span>' +
+                '<div class="dash-list">' + items.map(function (s) { return coursRowHtml(s, ''); }).join('') + '</div></div>';
+        });
+        var others = recent.filter(function (s) { return !s.session; });
+        if (others.length) {
+            groups += '<div class="dash-group"><span class="dash-kicker">Autres cours</span>' +
+                '<div class="dash-list">' + others.map(function (s) { return coursRowHtml(s, ''); }).join('') + '</div></div>';
+        }
+        zone.innerHTML = groups;
+    }
+
+    function onDashQuery(e) {
+        _dash.query = e.target.value || '';
+        renderCoursList();
+    }
+
+    // ── Notions et Outils (+ liens secondaires) ────
+    function renderToolCards() {
+        var grid = document.getElementById('tools-grid');
+        if (!grid || !_dash.eleve) return;
+        var slug = _dash.eleve.slug;
+        var count = (_dash.notions || []).filter(function (n) { return n.fiche; }).length;
+        grid.innerHTML =
+            '<a class="dash-tool press" href="/notions?eleve=' + encodeURIComponent(slug) + '">' +
+                '<span class="dash-tool-title">Notions</span>' +
+                '<span class="dash-tool-sub">' + (count ? count + ' fiches de cours' : 'Fiches de cours') + '</span>' +
+            '</a>' +
+            '<a class="dash-tool press" href="/outils?eleve=' + encodeURIComponent(slug) + '">' +
+                '<span class="dash-tool-title">Outils</span>' +
+                '<span class="dash-tool-sub">Métronome, quiz, grilles</span>' +
+            '</a>';
+    }
+
+    function renderLinks() {
+        var zone = document.getElementById('links-zone');
+        if (!zone) return;
+        var telegram = _dash.links && _dash.links.telegram;
+        var links = [];
+        if (telegram) links.push({ href: telegram, label: 'Telegram', sub: 'Discussions avec Lonne' });
+        links.push({ href: 'https://www.bonzai.pro/Lonne/shop/lvgv_2905/piano-master', label: 'Cours vidéo', sub: 'Accès Bonzai' });
+        links.push({ href: 'https://discord.gg/KtJF8dPT', label: 'Cours en live', sub: 'Discord', id: 'card-live' });
+        zone.innerHTML = '<div class="dash-list">' + links.map(function (l) {
+            return '<a class="dash-row"' + (l.id ? ' id="' + l.id + '"' : '') + ' href="' + MHCours.escapeHtml(l.href) + '" target="_blank" rel="noopener noreferrer">' +
+                '<span class="dash-row-body"><span class="dash-row-title">' + MHCours.escapeHtml(l.label) + '</span>' +
+                '<span class="dash-row-sub">' + MHCours.escapeHtml(l.sub) + '</span></span>' + DASH_ICONS.chevron + '</a>';
+        }).join('') + '</div>';
+        // Discord : deeplink sur mobile (repli web après 800 ms)
+        var live = document.getElementById('card-live');
+        if (live && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+            live.addEventListener('click', function (e) {
+                e.preventDefault();
+                window.location.href = 'discord://channels/KtJF8dPT';
+                setTimeout(function () { window.open('https://discord.gg/KtJF8dPT', '_blank', 'noopener'); }, 800);
+            });
+        }
+    }
+
     // ──────────────────────────────────────────────
-    //  CTA bas — Réserver mon prochain cours (Koalendar inline toggle)
+    //  Réservation (Koalendar) : ouverte par « Changer » / « Réserver »
     // ──────────────────────────────────────────────
-    // Script Koalendar chargé seulement au premier clic sur « Réserver » :
+    // Script Koalendar chargé seulement au premier clic :
     // la file d'attente window.Koalendar garde l'appel jusqu'au chargement.
     function loadKoalendar() {
         window.Koalendar = window.Koalendar || function () { (Koalendar.props = Koalendar.props || []).push(arguments); };
@@ -1611,39 +1736,37 @@
         document.head.appendChild(sc);
     }
 
+    var _koalendarInitialized = false;
     function renderBookingCta(eleve) {
-        var wrap = document.getElementById("booking-cta-wrap");
+        var wrap = document.getElementById('booking-cta-wrap');
         if (!wrap) return;
-        var koalendarUrl = "https://koalendar.com/e/cours-piano-master?name=" + encodeURIComponent(eleve.display);
+        _koalendarInitialized = false;
         wrap.innerHTML =
-            '<button type="button" class="mh-btn-primary" id="booking-cta-btn">' +
-                icon('calendar-plus') +
-                '<span>Réserver mon prochain cours</span>' +
-            '</button>' +
             '<div class="mh-koalendar-section" id="koalendar-section">' +
                 '<div class="mh-koalendar-wrapper">' +
                     '<div id="inline-widget-cours-piano-master"></div>' +
                 '</div>' +
             '</div>';
+    }
 
-        var koalendarInitialized = false;
-        var btn = document.getElementById("booking-cta-btn");
-        var section = document.getElementById("koalendar-section");
-        btn.addEventListener("click", function() {
-            var isOpen = section.classList.toggle("open");
-            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-            if (isOpen && !koalendarInitialized) {
-                koalendarInitialized = true;
-                loadKoalendar();
-                Koalendar("inline", {
-                    "url": koalendarUrl,
-                    "selector": "#inline-widget-cours-piano-master"
-                });
-            }
-            if (isOpen) {
-                setTimeout(function () { section.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 280);
-            }
-        });
+    function toggleBooking(e) {
+        var btn = e.currentTarget;
+        var section = document.getElementById('koalendar-section');
+        if (!section) return;
+        var isOpen = section.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (isOpen && !_koalendarInitialized) {
+            _koalendarInitialized = true;
+            loadKoalendar();
+            Koalendar('inline', {
+                url: 'https://koalendar.com/e/cours-piano-master?name=' + encodeURIComponent(_dash.eleve ? _dash.eleve.display : ''),
+                selector: '#inline-widget-cours-piano-master'
+            });
+        }
+        if (isOpen) {
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            setTimeout(function () { section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }, 280);
+        }
     }
 
     // ──────────────────────────────────────────────
