@@ -3,9 +3,17 @@
 // récente à la plus ancienne.
 // Auth : élève sur sa propre fiche (mh_session) ou admin (mh_admin_pw).
 // Whitelist des champs : JAMAIS de note_coach (privée coach).
+// Réponse : { slug, accompagnement, sessions: [{ n, cours: [{ n, date, heure }] }],
+//             seances: [{ id, n, date, titre, resume, devoirs, livrable,
+//                         session, cours, notions: [{ id, name, fiche }] }] }
+// sessions : vide en accompagnement sans fin ; calculées depuis les dates
+// des séances si aucune n'est enregistrée (auto: true). L'admin reçoit en
+// plus la date de départ de chaque cours (initial_date, statut « décalé »).
 
 import { requireEleveOrAdmin } from '../../_lib/session.js';
 import { readSeances, SLUG_RE } from '../../_lib/save-seance.js';
+import { effectiveSessions, linkSeances, publicSessions } from '../../_lib/sessions.js';
+import { resolveNotions } from '../../_lib/notions-index.js';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -33,12 +41,17 @@ export async function onRequestGet({ params, request, env }) {
   const auth = await requireEleveOrAdmin(slug, request, env);
   if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
 
-  let history;
+  let history, record;
   try {
     history = await readSeances(env, slug);
+    record = await env.MASTERHUB_STUDENTS.get(`eleve:${slug}`, { type: 'json' });
   } catch (e) {
     return jsonResponse({ error: 'kv_error', detail: e?.message || '' }, 500);
   }
+
+  // Rattachement recalculé à la lecture (sessions modifiées depuis la publication)
+  const sessions = effectiveSessions(record || {}, history);
+  linkSeances(history, sessions);
 
   // Historique stocké en ordre chronologique croissant (tri stable) :
   // l'inverse donne la plus récente d'abord.
@@ -50,7 +63,15 @@ export async function onRequestGet({ params, request, env }) {
     resume: strList(s.resume),
     devoirs: strList(s.devoirs),
     livrable: typeof s.livrable === 'string' ? s.livrable : '',
+    session: Number.isInteger(s.session) ? s.session : null,
+    cours: Number.isInteger(s.cours) ? s.cours : null,
+    notions: resolveNotions(s.notions),
   }));
 
-  return jsonResponse({ slug, seances });
+  return jsonResponse({
+    slug,
+    accompagnement: record && record.accompagnement === 'sans_fin' ? 'sans_fin' : 'avec_fin',
+    sessions: publicSessions(sessions, { withInitial: auth.role === 'admin' }),
+    seances,
+  });
 }
