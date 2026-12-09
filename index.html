@@ -1358,6 +1358,8 @@
             separationId: item.id,
             tracks: tracks,
             readOnly: true,
+            // Vidéo seulement si le coach l'a rendue visible (videoUrl fourni par l'API)
+            video: item.videoUrl ? { url: item.videoUrl } : null,
         });
         activePlayer.open();
     }

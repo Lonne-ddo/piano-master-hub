@@ -243,3 +243,36 @@ export async function loadValidSlugs(env) {
     return DEFAULT_ELEVES.slice();
   }
 }
+
+// ─── Vidéo de l'original ─────────────────────────────────────────
+// Un morceau téléversé en vidéo (mp4, mov, webm) peut afficher sa vidéo
+// dans le lecteur. Déduit du MIME ou, à défaut, de l'extension de
+// l'original : marche aussi pour les morceaux téléversés avant ce champ.
+// videoVisible (faux par défaut) : l'élève ne voit la vidéo que si le coach
+// l'a rendue visible ; l'admin la voit toujours.
+export const VIDEO_MIME_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'];
+const VIDEO_EXT_RE = /\.(mp4|m4v|mov|webm)$/i;
+
+export function isVideoRecord(record) {
+  if (!record) return false;
+  if (record.hasVideo === true) return true;
+  const mime = String(record.mimeType || '').toLowerCase();
+  if (VIDEO_MIME_TYPES.includes(mime)) return true;
+  if (mime.startsWith('audio/')) return false;
+  const key = String(record.r2KeyOriginal || record.r2Key || '');
+  const name = String(record.originalFilename || '');
+  return VIDEO_EXT_RE.test(key) || VIDEO_EXT_RE.test(name);
+}
+
+export function isVideoVisible(record) {
+  return isVideoRecord(record) && record.videoVisible === true;
+}
+
+// L'élève peut-il recevoir l'original (fichier vidéo) ? Non si la vidéo est
+// masquée et que le son passe par les pistes séparées (multitrack). Un morceau
+// « single » n'a que l'original comme source audio : il reste servi, le lecteur
+// élève n'affiche alors pas la vidéo (pas d'URL vidéo dans l'API).
+export function studentCanGetOriginal(record) {
+  if (!isVideoRecord(record) || record.videoVisible === true) return true;
+  return record.type !== 'multitrack';
+}

@@ -235,6 +235,30 @@
     .ana-actions {
       display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
     }
+    /* Interrupteur « Vidéo visible pour l'élève » (morceaux vidéo) */
+    .ana-video-toggle {
+      display: inline-flex; align-items: center; gap: 8px;
+      min-height: 44px; padding: 0 4px;
+      font-size: 12px; color: var(--text2); cursor: pointer;
+      user-select: none;
+    }
+    .ana-video-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .ana-switch {
+      position: relative; flex: none; width: 34px; height: 20px; border-radius: 20px;
+      background: var(--bg2); border: 1px solid var(--border);
+      transition: background-color .15s, border-color .15s;
+    }
+    .ana-switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+      border-radius: 50%; background: var(--text2); transition: transform .15s, background-color .15s;
+    }
+    .ana-video-toggle input:checked + .ana-switch { background: var(--v-dim); border-color: var(--v); }
+    .ana-video-toggle input:checked + .ana-switch::after { transform: translateX(14px); background: var(--v); }
+    .ana-video-toggle input:focus-visible + .ana-switch { outline: 2px solid var(--v); outline-offset: 2px; }
+    .ana-video-toggle input:disabled + .ana-switch { opacity: .5; }
+    @media (prefers-reduced-motion: reduce) {
+      .ana-switch, .ana-switch::after { transition: none; }
+    }
     .ana-btn {
       font-size: 12px;
       background: var(--bg2);
@@ -668,6 +692,10 @@ function renderList() {
             previewBtn +
             '<button class="ana-btn" data-act="assign">👥 Assigner</button>' +
             '<button class="ana-btn danger" data-act="delete">🗑</button>' +
+            (v.hasVideo
+              ? '<label class="ana-video-toggle"><input type="checkbox" role="switch" data-act="video"' + (v.videoVisible ? ' checked' : '') + '>' +
+                  '<span class="ana-switch" aria-hidden="true"></span>Vidéo visible pour l’élève</label>'
+              : '') +
           '</div>' +
         '</div>' +
       '</div>'
@@ -688,7 +716,32 @@ function renderList() {
     if (titleEl) titleEl.addEventListener('click', () => startRename(card, id));
     const folderSel = card.querySelector('select[data-act="folder"]');
     if (folderSel) folderSel.addEventListener('change', () => moveToFolder(id, folderSel.value || null, folderSel));
+    const videoSwitch = card.querySelector('input[data-act="video"]');
+    if (videoSwitch) videoSwitch.addEventListener('change', () => setVideoVisible(id, videoSwitch.checked, videoSwitch));
   });
+}
+
+// ─── Vidéo visible pour l'élève (morceaux téléversés en vidéo) ──
+async function setVideoVisible(id, visible, input) {
+  input.disabled = true;
+  try {
+    const r = await fetch('/api/analyse/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ videoVisible: visible }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    const v = videosCache.find((x) => x.id === id);
+    if (v) v.videoVisible = j.videoVisible;
+    toast(j.videoVisible ? 'Vidéo visible pour l’élève ✓' : 'Vidéo masquée pour l’élève ✓', 'success');
+  } catch (e) {
+    input.checked = !visible;
+    toast('Erreur : ' + (e.message || ''), 'error');
+  } finally {
+    input.disabled = false;
+  }
 }
 
 // ─── Dossiers ────────────────────────────────────────────────
@@ -968,6 +1021,10 @@ function openPreview(id) {
     separationId: id,
     tracks,
     readOnly: false,
+    // L'admin voit toujours la vidéo, avec la mention si elle est masquée
+    video: v.hasVideo
+      ? { url: '/api/analyse/' + encodeURIComponent(id) + '/stream', hiddenForStudent: !v.videoVisible }
+      : null,
     onDownload: async (trackId, btn) => {
       if (btn.classList.contains('loading')) return;
       btn.classList.add('loading');
@@ -1107,7 +1164,9 @@ async function handleFile(file) {
     return;
   }
   if (file.size > MAX_SIZE_BYTES) {
-    toast('Fichier trop lourd (max 100 Mo)', 'error');
+    toast(file.type.indexOf('video/') === 0
+      ? 'Vidéo trop lourde (100 Mo maximum) : exporte en 1080p ou compresse-la.'
+      : 'Fichier trop lourd (100 Mo maximum).', 'error');
     fileInput.value = '';
     return;
   }
@@ -1191,7 +1250,11 @@ function uploadFile(file, title, durationSec, pianoSolo) {
     } else {
       progressBox.classList.add('error');
       progressPct.textContent = 'Échec';
-      toast('Erreur upload : ' + (resp.error || ('HTTP ' + xhr.status)), 'error');
+      // 413 : message du serveur, ou refus en amont (corps > 100 Mo) sans JSON
+      const tooBig = xhr.status === 413
+        ? (resp.message || 'Fichier trop lourd (100 Mo maximum) : pour une vidéo, exporte en 1080p ou compresse-la.')
+        : '';
+      toast(tooBig || ('Erreur upload : ' + (resp.error || ('HTTP ' + xhr.status))), 'error');
     }
   });
   xhr.addEventListener('error', () => {

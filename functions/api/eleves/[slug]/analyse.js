@@ -22,11 +22,13 @@
 //     trackUrlPrefix              // '/api/analyse/:id/stream/' ou '/api/stems/:id/audio/' selon legacy
 //     legacy: bool                // true = vient de MASTERHUB_HISTORY stems
 //     folderId                    // dossier, ou null (sans dossier + legacy)
+//     videoUrl                    // original vidéo si videoVisible, sinon null
 //   }
 
 import { requireEleveOrAdmin } from '../../_lib/session.js';
 import { loadFolders, sortFolders } from '../../analyse/_folders.js';
 import { checkSlug, ELEVES_UNAVAILABLE } from '../../_lib/eleves-list.js';
+import { isVideoVisible } from '../../analyse/_helpers.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -78,6 +80,9 @@ async function listNewAnalyses(env, slug) {
           trackUrlPrefix: `/api/analyse/${encodeURIComponent(v.id)}/stream/`,
           legacy: false,
           folderId: typeof v.folderId === 'string' ? v.folderId : null,
+          // URL vidéo seulement si le coach a rendu la vidéo visible
+          // (la liste est déjà filtrée sur les morceaux assignés à l'élève).
+          videoUrl: isVideoVisible(v) ? `/api/analyse/${encodeURIComponent(v.id)}/stream` : null,
         });
       }
     }
