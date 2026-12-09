@@ -1,11 +1,13 @@
 // ─── POST /api/eleves/:slug/seance ───────────────────────────────
 // Formulaire post-séance (admin uniquement, cookie mh_admin_pw).
-// Body : { date, titre, resume[], devoirs[], livrable?, note_coach? }
-// Numéro de séance calculé côté serveur (séances déjà publiées + 1).
+// Body : { date, titre, resume[], devoirs[], livrable?, note_coach?, notions[]? }
+//     ou { seances: [séance + replace_id?, …] } (collage groupé, une écriture)
+//   dry_run: true → aperçu sans écriture : { entries: [{ n, date, session, cours, replaced }] }
+// Numéro de séance et cours de session calculés côté serveur.
 // Validation et enregistrement : _lib/save-seance.js.
 
 import { requireAdminPassword } from '../../_lib/session.js';
-import { saveSeance, SLUG_RE } from '../../_lib/save-seance.js';
+import { saveSeance, saveSeances, SLUG_RE } from '../../_lib/save-seance.js';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -34,11 +36,18 @@ export async function onRequestPost({ params, request, env }) {
   try { body = await request.json(); }
   catch { return jsonResponse({ error: 'JSON invalide' }, 400); }
 
-  const res = await saveSeance(env, slug, body);
+  const dryRun = !!(body && body.dry_run === true);
+  const batch = body && Array.isArray(body.seances);
+  const res = (batch || dryRun)
+    ? await saveSeances(env, slug, batch ? body.seances : [body], { dryRun })
+    : await saveSeance(env, slug, body);
   if (!res.ok) {
     const err = { error: res.error };
     if (res.detail !== undefined) err.detail = res.detail;
+    if (res.errors !== undefined) err.errors = res.errors;
     return jsonResponse(err, res.status);
   }
+  if (dryRun) return jsonResponse({ ok: true, dry_run: true, entries: res.entries });
+  if (batch) return jsonResponse({ ok: true, entries: res.entries, data: res.data, seances: res.seances });
   return jsonResponse({ ok: true, entry: res.entry, data: res.data, seances: res.seances });
 }

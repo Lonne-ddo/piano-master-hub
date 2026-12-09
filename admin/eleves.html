@@ -419,6 +419,7 @@
       color: var(--text3);
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
+    .date-value.is-static { cursor: default; }
     .date-value {
       font-size: 14px;
       font-weight: 500;
@@ -994,6 +995,115 @@
     }
     .error-state .retry-btn:hover { background: var(--v-soft); }
 
+    /* ── Sessions (maquette « Admin — Sessions ») ──────────── */
+    .ss {
+      --ss-bg: #0E0E16; --ss-surface: #16151F; --ss-surface-2: #13121B; --ss-hl: #1A1726;
+      --ss-border: #2A2838; --ss-border-2: #1F1D2A; --ss-border-3: #2E2B3D; --ss-dashed: #4A4760;
+      --ss-violet: #7255DC; --ss-violet-text: #B7A4F5; --ss-violet-pale: #C9BBF8;
+      --ss-gold: #E8B04A; --ss-text: #ECEAF4; --ss-text-2: #D9D6E6; --ss-text-3: #A6A3B8; --ss-danger: #F2A8A0;
+      --ss-serif: 'Cormorant Garamond', Georgia, serif; --ss-mono: 'DM Mono', ui-monospace, monospace;
+      display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px;
+      color: var(--ss-text);
+    }
+    .ss-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .ss-top-text { display: flex; flex-direction: column; gap: 4px; }
+    .ss-kicker { font-family: var(--ss-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ss-text-3); }
+    .ss-name { margin: 0; font-family: var(--ss-serif); font-size: 36px; line-height: 1; font-weight: 700; }
+    .ss-top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ss-btn {
+      min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--ss-border-3);
+      background: var(--ss-surface); color: var(--ss-text); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: transform .12s ease, background-color .2s ease;
+    }
+    .ss-btn:active { transform: scale(.97); }
+    .ss-btn.primary { border: 0; background: var(--ss-violet); color: #fff; font-weight: 700; }
+    .ss-btn[disabled] { opacity: .45; cursor: default; transform: none; }
+    .ss-btn.small { min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13px; color: var(--ss-text-2); }
+    .ss-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ss-tab {
+      min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ss-border);
+      background: var(--ss-surface); color: var(--ss-text-2); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      position: relative;
+    }
+    .ss-tab::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; bottom: -3px; }
+    .ss-tab[aria-pressed="true"] { border-color: var(--ss-violet); background: var(--ss-violet); color: #fff; }
+    .ss-tab.add { border-style: dashed; border-color: var(--ss-dashed); background: transparent; color: var(--ss-violet-pale); }
+    .ss-new {
+      display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; padding: 14px 16px;
+      border-radius: 14px; background: var(--ss-surface-2); border: 1px solid var(--ss-border-2);
+    }
+    .ss-new[hidden] { display: none; }
+    .ss-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ss-text-3); }
+    .ss-field input {
+      min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ss-border-3);
+      background: var(--ss-surface); color: var(--ss-text); font-family: inherit; font-size: 16px; color-scheme: dark;
+    }
+    .ss-new-hint { flex-basis: 100%; font-size: 12px; color: var(--ss-text-3); }
+    .ss-card { border-radius: 18px; background: var(--ss-surface-2); border: 1px solid var(--ss-border-2); display: flex; flex-direction: column; overflow: hidden; }
+    .ss-card-head {
+      padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--ss-border-2);
+    }
+    .ss-card-title { display: flex; flex-direction: column; gap: 2px; }
+    .ss-card-title b { font-size: 16px; font-weight: 700; }
+    .ss-card-title span { font-size: 13px; color: var(--ss-text-3); }
+    .ss-card-title strong { color: var(--ss-gold); }
+    .ss-card-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ss-row {
+      display: grid; grid-template-columns: 70px 1fr 160px 200px; align-items: center; gap: 12px;
+      padding: 6px 18px; min-height: 56px; border-top: 1px solid var(--ss-border-2);
+      transition: background-color .3s ease;
+    }
+    .ss-row:first-of-type { border-top-color: transparent; }
+    .ss-row.is-hl { background: var(--ss-hl); }
+    .ss-row-n { font-family: var(--ss-mono); font-size: 12px; color: var(--ss-violet-text); }
+    .ss-date {
+      justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ss-text);
+      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left;
+      text-decoration: underline dotted transparent; text-underline-offset: 4px;
+    }
+    .ss-date:hover { text-decoration-color: var(--ss-text-3); }
+    .ss-date .ss-time { color: var(--ss-text-3); font-weight: 500; }
+    .ss-edit { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .ss-edit input {
+      min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--ss-border-3);
+      background: var(--ss-surface); color: var(--ss-text); font-family: inherit; font-size: 16px; color-scheme: dark;
+    }
+    .ss-status { font-size: 12px; font-weight: 600; color: var(--ss-text-3); }
+    .ss-status.published { color: var(--ss-violet-text); }
+    .ss-status.next { color: var(--ss-gold); }
+    .ss-status.shifted { color: var(--ss-violet-pale); }
+    .ss-status small { display: block; font-weight: 500; color: var(--ss-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ss-shift { justify-self: end; min-height: 40px; }
+    .ss-help { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ss-text-3); }
+    .ss-auto { font-size: 12px; color: var(--ss-violet-pale); }
+    .ss-empty { padding: 18px; font-size: 14px; color: var(--ss-text-3); }
+    @media (max-width: 760px) {
+      .ss-row { grid-template-columns: 62px 1fr; row-gap: 2px; padding: 10px 14px; }
+      .ss-status { grid-column: 2; }
+      .ss-shift { grid-column: 1 / -1; justify-self: stretch; }
+      .ss-name { font-size: 30px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ss-btn, .ss-row { transition: none; }
+    }
+
+    /* ── Collage groupé (aperçu de plusieurs fiches) ───────── */
+    .bulk-list { display: flex; flex-direction: column; gap: 10px; }
+    .bulk-list[hidden] { display: none; }
+    .bulk-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--bg2); display: flex; flex-direction: column; gap: 4px; }
+    .bulk-item.has-error { border-color: var(--red); }
+    .bulk-kicker { font-size: 12px; font-weight: 600; color: var(--v); }
+    .bulk-title { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--text1); line-height: 1.2; }
+    .bulk-meta { font-size: 12px; color: var(--text2); }
+    .bulk-errors, .bulk-warns { margin: 2px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.45; }
+    .bulk-errors { color: var(--red); }
+    .bulk-warns { color: var(--amber); }
+    .bulk-item details summary { cursor: pointer; font-size: 12px; color: var(--text3); min-height: 32px; display: flex; align-items: center; }
+    .notion-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .notion-chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #2A2340; color: #E2DAFC; }
+    .notion-chip.unknown { background: transparent; border: 1px dashed var(--amber); color: var(--amber); }
+
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
@@ -1075,8 +1185,8 @@
     <div class="quick-sub" id="quickUpdateSub">Colle la fiche de s&eacute;ance, v&eacute;rifie l'aper&ccedil;u, puis publie : elle s'affiche dans l'espace de l'&eacute;l&egrave;ve.</div>
     <form id="quickUpdateForm" autocomplete="off">
       <div class="quick-field">
-        <label for="ficheInput">Fiche de s&eacute;ance <span class="quick-hint">(&Eacute;L&Egrave;VE, DATE, TITRE, R&Eacute;SUM&Eacute;, DEVOIRS, LIVRABLE, NOTE COACH)</span></label>
-        <textarea id="ficheInput" class="fiche-input" rows="7" spellcheck="false" placeholder="&Eacute;L&Egrave;VE: Pr&eacute;nom&#10;DATE: 2026-11-10&#10;TITRE: voicings ii-V-I&#10;R&Eacute;SUM&Eacute;:&#10;- ...&#10;DEVOIRS:&#10;- ...&#10;LIVRABLE:&#10;NOTE COACH:&#10;- ..."></textarea>
+        <label for="ficheInput">Fiche de s&eacute;ance <span class="quick-hint">(&Eacute;L&Egrave;VE, DATE, TITRE, DEVOIRS, LIVRABLE, R&Eacute;SUM&Eacute;, NOTIONS, NOTE COACH, dans n'importe quel ordre ; plusieurs fiches d'un coup : une ligne &Eacute;L&Egrave;VE: par fiche)</span></label>
+        <textarea id="ficheInput" class="fiche-input" rows="7" spellcheck="false" placeholder="&Eacute;L&Egrave;VE: Pr&eacute;nom&#10;DATE: 2026-11-10&#10;TITRE: voicings ii-V-I&#10;DEVOIRS:&#10;- ...&#10;LIVRABLE:&#10;R&Eacute;SUM&Eacute;:&#10;- ...&#10;NOTIONS: Renversements &middot; Transposition&#10;NOTE COACH:&#10;- ..."></textarea>
       </div>
       <div id="ficheReport" class="fiche-report" role="status" aria-live="polite"></div>
       <div class="fiche-mismatch" id="ficheMismatch" style="display:none" role="alert">
@@ -1085,6 +1195,7 @@
       </div>
 
       <section class="fiche-preview" id="fichePreview" aria-label="Aper&ccedil;u de la s&eacute;ance" hidden></section>
+      <section class="bulk-list" id="bulkPreview" aria-label="Aper&ccedil;u des s&eacute;ances coll&eacute;es" hidden></section>
 
       <details class="manual-box" id="manualBox">
         <summary>Saisir &agrave; la main <span class="quick-hint">(ou corriger la fiche)</span></summary>
@@ -1118,6 +1229,10 @@
           <div class="quick-field">
             <label for="quickLivrable">Livrable <span class="quick-hint">(visible par l'&eacute;l&egrave;ve)</span></label>
             <input type="text" id="quickLivrable" maxlength="200" placeholder="ex : audio de la progression en 3 tonalit&eacute;s" />
+          </div>
+          <div class="quick-field">
+            <label for="quickNotions">Notions vues <span class="quick-hint">(noms ou ids de data/notions.json, s&eacute;par&eacute;s par &laquo; &middot; &raquo; ou &laquo; , &raquo;)</span></label>
+            <input type="text" id="quickNotions" placeholder="ex : Renversements &middot; Transposition" />
           </div>
           <div class="quick-field">
             <label for="quickNote">Note coach <span class="quick-hint">(priv&eacute;e, jamais montr&eacute;e &agrave; l'&eacute;l&egrave;ve)</span></label>
@@ -1318,7 +1433,7 @@ function renderProfile(s) {
       <div class="date-edit">
         <label class="date-label" for="accSelect">Accompagnement</label>
         <select id="accSelect" class="acc-select" onchange="setAccompagnement('${s.id}', this.value)">
-          <option value="avec_fin"${avecFin ? ' selected' : ''}>Avec fin (8 semaines)</option>
+          <option value="avec_fin"${avecFin ? ' selected' : ''}>Avec fin (sessions de 8 cours)</option>
           <option value="sans_fin"${avecFin ? '' : ' selected'}>Sans fin</option>
         </select>
       </div>
@@ -1328,28 +1443,30 @@ function renderProfile(s) {
           value="${anterieures}" title="Séances faites avant la publication : la prochaine séance publiée sera la n° ${anterieures + 1 + ((seancesCache[s.id] || []).length)}"
           onchange="setSeancesAnterieures('${s.id}', this.value)" />
       </div>
-      <div class="date-edit" data-field="date_debut">
+      ${avecFin ? '' : `<div class="date-edit" data-field="date_debut">
         <span class="date-label">Début</span>
         <span style="display:inline-flex;align-items:center;">
           <span class="date-value ${debutOverride ? 'override-active' : ''}" tabindex="0" role="button" data-raw="${escapeHtml(debutIso)}">${escapeHtml(debutLabel)}</span>
           ${debutOverride ? `<button type="button" class="date-reset-btn" onclick="resetDateOverride('${s.id}','date_debut')" title="Réinitialiser au calcul auto">↺</button>` : ''}
         </span>
-      </div>
-      ${avecFin ? `<div class="date-edit" data-field="date_fin">
-        <span class="date-label">Fin prévue</span>
-        <span style="display:inline-flex;align-items:center;">
-          <span class="date-value ${finOverride ? 'override-active' : ''}" tabindex="0" role="button" data-raw="${escapeHtml(finIso)}">${escapeHtml(finLabel)}</span>
-          ${finOverride ? `<button type="button" class="date-reset-btn" onclick="resetDateOverride('${s.id}','date_fin')" title="Réinitialiser au calcul auto (début + 8 semaines)">↺</button>` : ''}
-        </span>
+      </div>`}
+      ${avecFin ? `<div class="date-edit">
+        <span class="date-label">Session en cours</span>
+        <span class="date-value is-static">${stats && stats.session_courante ? `Session ${stats.session_courante} · fin ${escapeHtml(finLabel)}` : '—'}</span>
       </div>` : ''}
-      <div class="date-edit" data-field="total_cours" data-kind="number">
+      ${avecFin ? '' : `<div class="date-edit" data-field="total_cours" data-kind="number">
         <span class="date-label">Total cours</span>
         <span style="display:inline-flex;align-items:center;">
           <span class="date-value ${totalCoursOverride ? 'override-active' : ''}" tabindex="0" role="button" data-raw="${escapeHtml(String(totalCours))}">${escapeHtml(String(totalCours))}</span>
           ${totalCoursOverride ? `<button type="button" class="date-reset-btn" onclick="resetDateOverride('${s.id}','total_cours')" title="Réinitialiser au défaut (8)">↺</button>` : ''}
         </span>
-      </div>
+      </div>`}
     </div>
+
+    <!-- ═ Sessions de 8 cours (accompagnement avec fin) ═════════ -->
+    ${avecFin ? `<section class="ss" id="sessionsCard" aria-label="Sessions de ${escapeHtml(s.nom || s.id)}">
+      <p class="ss-empty">Chargement des sessions…</p>
+    </section>` : ''}
 
     <!-- ═ Séances publiées (historique) ══════════════════════ -->
     <div class="card seances-card" id="seancesCard">
@@ -1538,8 +1655,8 @@ function renderProfile(s) {
     </div>
   `;
 
-  // Carte Séances publiées : cache local sinon fetch
-  if (seancesCache[s.id]) renderSeancesCard(s.id);
+  // Cartes Séances publiées + Sessions : cache local sinon fetch
+  if (seancesCache[s.id] && sessionsCache[s.id]) { renderSeancesCard(s.id); renderSessionsCard(s.id); }
   else loadSeancesCard(s.id);
 
   // Bind les champs éditables (dates + total_cours)
@@ -1790,7 +1907,7 @@ async function setAccompagnement(studentId, value) {
       renderProfile(payload.data);
       window.scrollTo(0, scrollY);
     }
-    showToast(value === 'sans_fin' ? 'Accompagnement sans fin ✓' : 'Accompagnement avec fin (8 semaines) ✓');
+    showToast(value === 'sans_fin' ? 'Accompagnement sans fin ✓' : 'Accompagnement avec fin (sessions de 8 cours) ✓');
   } catch (e) {
     showToast('Erreur, réessaie');
     if (clientCache[studentId]) renderProfile(clientCache[studentId]);
@@ -1807,19 +1924,35 @@ async function loadSeancesCard(studentId) {
     const res = await fetch(`/api/eleves/${encodeURIComponent(studentId)}/seances`, { credentials: 'same-origin' });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !Array.isArray(data.seances)) throw new Error(data.error || `HTTP ${res.status}`);
-    seancesCache[studentId] = data.seances;
-    if (activeId === studentId) renderSeancesCard(studentId);
-    return data.seances;
+    seancesCache[studentId] = data.seances.map(normalizeSeance);
+    sessionsCache[studentId] = Array.isArray(data.sessions) ? data.sessions : [];
+    if (activeId === studentId) { renderSeancesCard(studentId); renderSessionsCard(studentId); }
+    return seancesCache[studentId];
   } catch (e) {
     const card = document.getElementById('seancesCard');
     if (card && activeId === studentId) {
       card.innerHTML = `<div class="card-title">🗓️ Séances publiées</div><p class="empty-note">Séances indisponibles : ${escapeHtml(e.message)}</p>`;
     }
+    const ss = document.getElementById('sessionsCard');
+    if (ss && activeId === studentId) ss.innerHTML = `<p class="ss-empty">Sessions indisponibles : ${escapeHtml(e.message)}</p>`;
     return null;
   }
 }
 
 const seancesShowAll = {};
+// Sessions (GET /seances ou POST /sessions) : [{ n, cours: [{ n, date, heure, initial_date }], auto? }]
+const sessionsCache = {};
+
+// Séance au format du cache admin (plus récente d'abord, jamais de note_coach)
+function normalizeSeance(s) {
+  return {
+    id: s.id, n: s.n, date: s.date, titre: s.titre,
+    resume: s.resume || [], devoirs: s.devoirs || [], livrable: s.livrable || '',
+    session: Number.isInteger(s.session) ? s.session : null,
+    cours: Number.isInteger(s.cours) ? s.cours : null,
+    notions: (s.notions || []).map(x => (typeof x === 'string' ? x : x && x.id)).filter(Boolean),
+  };
+}
 
 function renderSeancesCard(studentId) {
   const card = document.getElementById('seancesCard');
@@ -1832,7 +1965,7 @@ function renderSeancesCard(studentId) {
     <div class="card-title">🗓️ Séances publiées <span class="sc-label">${list.length}${(() => { const a = seancesAnterieuresOf(clientCache[studentId]); return a ? ` · +${a} antérieure${a > 1 ? 's' : ''}` : ''; })()}</span></div>
     ${recent.length
       ? `<ul class="sc-list">${recent.map(h => `<li>
-          <span class="sc-text">${h.n ? `<span class="sc-n">S${h.n}</span>` : ''}<span class="sc-date">${escapeHtml(fmtSessionDate(h.date))}</span>${escapeHtml(h.titre)}</span>
+          <span class="sc-text">${h.session ? `<span class="sc-n">S${h.session} · C${h.cours}</span>` : (h.n ? `<span class="sc-n">n°${h.n}</span>` : '')}<span class="sc-date">${escapeHtml(fmtSessionDate(h.date))}</span>${escapeHtml(h.titre)}</span>
           ${h.id ? `<span class="sc-actions">
             <button type="button" class="sc-btn" onclick="openEditSeanceModal('${sid}','${escapeHtml(h.id)}')">Modifier</button>
             <button type="button" class="sc-btn danger" onclick="deleteSeanceUi('${sid}','${escapeHtml(h.id)}', this)">Supprimer</button>
@@ -1854,12 +1987,16 @@ function applySeancesPayload(studentId, payload) {
   if (payload && payload.data) clientCache[studentId] = payload.data;
   if (payload && Array.isArray(payload.seances)) {
     // Même forme que GET /seances : plus récente d'abord, sans note_coach
-    seancesCache[studentId] = payload.seances.slice().reverse().map(s => ({
-      id: s.id, n: s.n, date: s.date, titre: s.titre,
-      resume: s.resume || [], devoirs: s.devoirs || [], livrable: s.livrable || '',
-    }));
+    seancesCache[studentId] = payload.seances.slice().reverse().map(normalizeSeance);
   } else {
     delete seancesCache[studentId];
+  }
+  if (payload && Array.isArray(payload.sessions)) {
+    sessionsCache[studentId] = payload.sessions;
+  } else if (payload && Array.isArray(payload.seances)) {
+    // Publication : les sessions ne changent pas, seul le rattachement suit
+    // (recalculé par le serveur) → on relit pour les sessions calculées.
+    delete sessionsCache[studentId];
   }
   if (activeId === studentId && clientCache[studentId]) {
     const scrollY = window.scrollY;
@@ -1894,6 +2031,259 @@ async function deleteSeanceUi(studentId, seanceId, btn) {
   }
 }
 window.deleteSeanceUi = deleteSeanceUi;
+
+// ─── Sessions de 8 cours (maquette « Admin — Sessions ») ──────────
+// POST /api/eleves/:id/sessions { action, … } — cf. functions/api/_lib/sessions.js
+const sessionsUi = {};   // par élève : { selected, adding, editing: 'session:cours', hl: { session, from } }
+const MONTHS_ADMIN = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const DAYS_ADMIN = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+
+function isoToLocalDate(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+function fmtCoursDate(iso, withYear = true) {
+  const d = isoToLocalDate(iso);
+  if (!d) return 'À planifier';
+  return `${DAYS_ADMIN[d.getDay()]} ${d.getDate()} ${MONTHS_ADMIN[d.getMonth()]}${withYear ? ' ' + d.getFullYear() : ''}`;
+}
+function fmtShortDate(iso) {
+  const d = isoToLocalDate(iso);
+  return d ? `${d.getDate()} ${MONTHS_ADMIN[d.getMonth()]}` : '—';
+}
+function addDaysLocal(iso, days) {
+  const d = isoToLocalDate(iso);
+  if (!d) return '';
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function dayDiffLocal(a, b) {
+  const da = isoToLocalDate(a), db = isoToLocalDate(b);
+  return da && db ? Math.round((db - da) / 86400000) : 0;
+}
+
+// Séance publiée rattachée à un cours (ou null)
+function seanceForCours(studentId, sessionN, coursN) {
+  return (seancesCache[studentId] || []).find(x => x.session === sessionN && x.cours === coursN) || null;
+}
+
+// Prochain cours (toutes sessions) : 1er cours non publié daté d'aujourd'hui ou après
+function nextCoursKey(studentId) {
+  const today = todayIso();
+  for (const sess of sessionsCache[studentId] || []) {
+    for (const c of sess.cours) {
+      if (c.date && c.date >= today && !seanceForCours(studentId, sess.n, c.n)) return sess.n + ':' + c.n;
+    }
+  }
+  return null;
+}
+
+function coursStatus(studentId, sess, c, nextKey) {
+  const pub = seanceForCours(studentId, sess.n, c.n);
+  if (pub) return { cls: 'published', label: 'Publié', sub: pub.titre };
+  if (nextKey === sess.n + ':' + c.n) return { cls: 'next', label: 'Prochain cours' };
+  if (!c.date) return { cls: '', label: 'À planifier' };
+  if (c.initial_date && c.date !== c.initial_date) {
+    const diff = dayDiffLocal(c.initial_date, c.date);
+    if (diff > 0 && diff % 7 === 0) return { cls: 'shifted', label: `Décalé +${diff / 7} sem.` };
+    return { cls: 'shifted', label: 'Déplacé' };
+  }
+  if (c.date < todayIso()) return { cls: '', label: 'Passé, non publié' };
+  return { cls: '', label: 'À venir' };
+}
+
+function sessionTabLabel(studentId, sess) {
+  const published = sess.cours.filter(c => seanceForCours(studentId, sess.n, c.n)).length;
+  const dates = sess.cours.map(c => c.date).filter(Boolean);
+  if (!published && dates.length && dates[0] > todayIso()) return `Session ${sess.n} · à venir`;
+  const range = dates.length ? ` · ${fmtShortDate(dates[0])} → ${fmtShortDate(dates[dates.length - 1])}` : '';
+  return `Session ${sess.n} · ${published}/8 publiés${range}`;
+}
+
+function defaultSelectedSession(studentId) {
+  const list = sessionsCache[studentId] || [];
+  const key = nextCoursKey(studentId);
+  if (key) return Number(key.split(':')[0]);
+  return list.length ? list[list.length - 1].n : null;
+}
+
+function renderSessionsCard(studentId) {
+  const card = document.getElementById('sessionsCard');
+  const sessions = sessionsCache[studentId];
+  if (!card || !sessions || activeId !== studentId) return;
+  const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
+  if (!sessions.some(x => x.n === ui.selected)) ui.selected = defaultSelectedSession(studentId);
+  const sid = escapeHtml(studentId);
+  const nom = (clientCache[studentId] || {}).nom || studentId;
+  const sess = sessions.find(x => x.n === ui.selected) || null;
+  const nextKey = nextCoursKey(studentId);
+
+  // Valeurs par défaut de « + Nouvelle session » : 1 semaine après le dernier cours
+  const last = sessions[sessions.length - 1];
+  const lastDated = last ? last.cours.filter(c => c.date).pop() : null;
+  const newDate = lastDated ? addDaysLocal(lastDated.date, 7) : todayIso();
+  const newTime = (lastDated && lastDated.heure) || '19:00';
+
+  let body = '';
+  if (sess) {
+    const dates = sess.cours.map(c => c.date).filter(Boolean);
+    const start = dates.length ? fmtCoursDate(dates[0]) : '—';
+    const end = sess.cours[7].date ? fmtCoursDate(sess.cours[7].date) : 'à planifier';
+    const lastInit = sess.cours[7].initial_date;
+    const weeks = sess.cours[7].date && lastInit ? dayDiffLocal(lastInit, sess.cours[7].date) / 7 : 0;
+    const changed = sess.cours.some(c => c.initial_date !== undefined && (c.date || null) !== (c.initial_date || null));
+    const removable = sess.n === sessions.length && !sess.cours.some(c => seanceForCours(studentId, sess.n, c.n));
+    const rows = sess.cours.map(c => {
+      const st = coursStatus(studentId, sess, c, nextKey);
+      const editing = ui.editing === sess.n + ':' + c.n;
+      const hl = ui.hl && ui.hl.session === sess.n && c.n >= ui.hl.from;
+      const dateCell = editing
+        ? `<div class="ss-edit">
+            <input type="date" id="ssEditDate" value="${escapeHtml(c.date || '')}" aria-label="Date du cours ${c.n}" />
+            <input type="time" id="ssEditTime" value="${escapeHtml(c.heure || '')}" aria-label="Heure du cours ${c.n}" />
+            <button type="button" class="ss-btn small primary" onclick="saveCoursEdit('${sid}', ${sess.n}, ${c.n})">OK</button>
+            <button type="button" class="ss-btn small" onclick="editCours('${sid}', null)">Annuler</button>
+          </div>`
+        : `<button type="button" class="ss-date" onclick="editCours('${sid}', '${sess.n}:${c.n}')" title="Modifier la date ou l'heure">${escapeHtml(fmtCoursDate(c.date))}${c.heure ? ` <span class="ss-time">· ${escapeHtml(c.heure.replace(':', ' h '))}</span>` : ''}</button>`;
+      return `<div class="ss-row${hl ? ' is-hl' : ''}">
+        <span class="ss-row-n">Cours ${c.n}</span>
+        ${dateCell}
+        <span class="ss-status ${st.cls}">${escapeHtml(st.label)}${st.sub ? `<small>${escapeHtml(st.sub)}</small>` : ''}</span>
+        <button type="button" class="ss-btn small ss-shift" onclick="shiftCours('${sid}', ${sess.n}, ${c.n})"${!c.date || st.cls === 'published' ? ' disabled' : ''}>Décaler d'une semaine</button>
+      </div>`;
+    }).join('');
+    body = `<section class="ss-card">
+      <div class="ss-card-head">
+        <div class="ss-card-title">
+          <b>Session ${sess.n} · 8 cours, 1 par semaine</b>
+          <span>Du ${escapeHtml(start)} au <strong>${escapeHtml(end)}</strong>${weeks > 0 ? ` · décalée de ${weeks} sem.` : ''}</span>
+          ${sess.auto ? '<span class="ss-auto">Session calculée à partir des séances publiées : elle sera enregistrée à la première modification.</span>' : ''}
+        </div>
+        <div class="ss-card-head-actions">
+          ${removable ? `<button type="button" class="ss-btn small" onclick="deleteSessionUi('${sid}', ${sess.n})">Supprimer la session</button>` : ''}
+          <button type="button" class="ss-btn small" onclick="sessionAction('${sid}', { action: 'reset', session: ${sess.n} })"${changed ? '' : ' disabled'}>Réinitialiser les dates</button>
+        </div>
+      </div>
+      ${rows}
+    </section>`;
+  } else {
+    body = `<p class="ss-empty">Aucune session pour l'instant. Crée la première avec « + Nouvelle session ».</p>`;
+  }
+
+  card.innerHTML = `
+    <div class="ss-top">
+      <div class="ss-top-text">
+        <span class="ss-kicker">Admin · Élève</span>
+        <h2 class="ss-name">${escapeHtml(nom)}</h2>
+      </div>
+      <div class="ss-top-actions">
+        <button type="button" class="ss-btn" onclick="impersonateEleve('${sid}')">Voir comme élève</button>
+        <button type="button" class="ss-btn primary" onclick="openQuickUpdateModal('${sid}')">Publier une séance</button>
+      </div>
+    </div>
+    <div class="ss-tabs" role="group" aria-label="Sessions">
+      ${sessions.map(x => `<button type="button" class="ss-tab" aria-pressed="${x.n === ui.selected}" onclick="selectSessionTab('${sid}', ${x.n})">${escapeHtml(sessionTabLabel(studentId, x))}</button>`).join('')}
+      <button type="button" class="ss-tab add" aria-expanded="${!!ui.adding}" onclick="toggleNewSession('${sid}')">+ Nouvelle session</button>
+    </div>
+    <form class="ss-new" id="ssNewForm" ${ui.adding ? '' : 'hidden'} onsubmit="event.preventDefault(); createSessionUi('${sid}')">
+      <label class="ss-field">Date du 1er cours<input type="date" id="ssNewDate" value="${escapeHtml(newDate)}" required /></label>
+      <label class="ss-field">Heure<input type="time" id="ssNewTime" value="${escapeHtml(newTime)}" /></label>
+      <button type="submit" class="ss-btn primary">Créer la session ${sessions.length + 1}</button>
+      <button type="button" class="ss-btn" onclick="toggleNewSession('${sid}')">Annuler</button>
+      <span class="ss-new-hint">8 cours, un par semaine à la même heure. La date de fin est celle du 8e cours.</span>
+    </form>
+    ${body}
+    <p class="ss-help">« Décaler d'une semaine » repousse ce cours et tous les suivants ; la date de fin suit. Une fiche publiée se range toute seule dans le cours dont la date est la plus proche.</p>`;
+}
+
+function selectSessionTab(studentId, n) {
+  const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
+  ui.selected = n; ui.editing = null; ui.hl = null;
+  renderSessionsCard(studentId);
+}
+window.selectSessionTab = selectSessionTab;
+
+function toggleNewSession(studentId) {
+  const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
+  ui.adding = !ui.adding;
+  renderSessionsCard(studentId);
+  if (ui.adding) setTimeout(() => { const el = document.getElementById('ssNewDate'); if (el) el.focus(); }, 30);
+}
+window.toggleNewSession = toggleNewSession;
+
+function editCours(studentId, key) {
+  const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
+  ui.editing = key; ui.hl = null;
+  renderSessionsCard(studentId);
+  if (key) setTimeout(() => { const el = document.getElementById('ssEditDate'); if (el) el.focus(); }, 30);
+}
+window.editCours = editCours;
+
+// Appelle POST /sessions puis met à jour fiche, séances et sessions
+async function sessionAction(studentId, body, okMsg) {
+  showToast('Enregistrement…');
+  try {
+    const res = await fetch(`/api/eleves/${encodeURIComponent(studentId)}/sessions`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok || !payload.ok) throw new Error(payload.error || `HTTP ${res.status}`);
+    applySeancesPayload(studentId, payload);
+    showToast(okMsg || 'Sessions mises à jour ✓');
+    return true;
+  } catch (e) {
+    showToast('Erreur : ' + (e.message || 'réessaie'));
+    return false;
+  }
+}
+window.sessionAction = sessionAction;
+
+async function createSessionUi(studentId) {
+  const date = document.getElementById('ssNewDate').value;
+  const heure = document.getElementById('ssNewTime').value;
+  if (!date) { showToast('Choisis la date du 1er cours'); return; }
+  const n = (sessionsCache[studentId] || []).length + 1;
+  const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
+  if (await sessionAction(studentId, { action: 'create', date, heure }, `Session ${n} créée ✓`)) {
+    ui.adding = false; ui.selected = n;
+    renderSessionsCard(studentId);
+  }
+}
+window.createSessionUi = createSessionUi;
+
+async function shiftCours(studentId, sessionN, coursN) {
+  const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
+  if (await sessionAction(studentId, { action: 'shift', session: sessionN, cours: coursN }, `Cours ${coursN} à 8 décalés d'une semaine ✓`)) {
+    ui.hl = { session: sessionN, from: coursN };
+    renderSessionsCard(studentId);
+  }
+}
+window.shiftCours = shiftCours;
+
+async function saveCoursEdit(studentId, sessionN, coursN) {
+  const date = document.getElementById('ssEditDate').value;
+  const heure = document.getElementById('ssEditTime').value;
+  if (!date) { showToast('Date requise'); return; }
+  const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
+  if (await sessionAction(studentId, { action: 'set', session: sessionN, cours: coursN, date, heure }, `Cours ${coursN} modifié ✓`)) {
+    ui.editing = null;
+    renderSessionsCard(studentId);
+  }
+}
+window.saveCoursEdit = saveCoursEdit;
+
+async function deleteSessionUi(studentId, sessionN) {
+  if (!window.confirm(`Supprimer la session ${sessionN} ? Ses 8 dates seront effacées (aucune séance publiée n'y est rattachée).`)) return;
+  const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
+  if (await sessionAction(studentId, { action: 'delete', session: sessionN }, `Session ${sessionN} supprimée ✓`)) {
+    ui.selected = null;
+    renderSessionsCard(studentId);
+  }
+}
+window.deleteSessionUi = deleteSessionUi;
 
 // ─── Post-séance : coller une fiche → aperçu → Publier ───────────
 // POST /api/eleves/:id/seance : ajoute la séance à l'historique (jamais
@@ -1944,6 +2334,7 @@ function seanceToFiche(studentId, s) {
     'DEVOIRS:', bullets(s.devoirs),
     'LIVRABLE: ' + (s.livrable || ''),
     'RÉSUMÉ:', bullets(s.resume),
+    'NOTIONS: ' + notionNames(s.notions).join(' · '),
     'NOTE COACH:', (s.note_coach || ''),
   ].filter((l, i, a) => l !== '' || i === a.length - 1).join('\n').replace(/\n+$/, '\n');
 }
@@ -1957,9 +2348,15 @@ function resetQuickModal(studentId) {
   document.getElementById('quickDone').hidden = true;
   document.getElementById('ficheInput').value = '';
   document.getElementById('quickDate').value = todayIso();
-  for (const id of ['quickTitre', 'quickResume', 'quickDevoirs', 'quickLivrable', 'quickNote']) {
+  for (const id of ['quickTitre', 'quickResume', 'quickDevoirs', 'quickLivrable', 'quickNote', 'quickNotions']) {
     document.getElementById(id).value = '';
   }
+  bulkItems = [];
+  quickPreviewCours = null;
+  coursPreviewSig = '';
+  document.getElementById('bulkPreview').hidden = true;
+  document.getElementById('bulkPreview').innerHTML = '';
+  document.getElementById('manualBox').hidden = false;
   document.getElementById('manualBox').open = false;
   document.getElementById('prefillList').style.display = 'none';
   setFicheReport([], false);
@@ -1970,6 +2367,7 @@ function resetQuickModal(studentId) {
 async function openQuickUpdateModal(studentId) {
   quickMode = 'publish';
   quickEditSeance = null;
+  await loadNotionsIndex();
   resetQuickModal(studentId);
   const name = studentDisplayName(studentId);
   document.getElementById('quickUpdateTitle').textContent = `Publier une séance — ${name}`;
@@ -1993,7 +2391,9 @@ async function openQuickUpdateModal(studentId) {
     if (res.ok && j && Array.isArray(j.seances) && quickUpdateActiveId === studentId && quickMode === 'publish') {
       quickSeances = j.seances;
       quickNextN = seancesAnterieuresOf(clientCache[studentId]) + j.seances.length + 1;
-      renderFichePreview();
+      // Doublons de date connus : l'aperçu (simple ou groupé) est recalculé
+      if (document.getElementById('ficheInput').value.trim()) applyFiche();
+      else renderFichePreview();
     }
   } catch (e) { /* aperçu sans numéro */ }
 }
@@ -2012,6 +2412,7 @@ async function openEditSeanceModal(studentId, seanceId) {
     showToast('Erreur : ' + (e.message || 'réessaie'));
     return;
   }
+  await loadNotionsIndex();
   quickMode = 'edit';
   quickEditSeance = { id: s.id, n: s.n, date: s.date, titre: s.titre };
   resetQuickModal(studentId);
@@ -2109,12 +2510,95 @@ window.applyPrefill = applyPrefill;
 // blocs ``` tolérés.
 const FICHE_KEYS = {
   'ELEVE': 'eleve', 'DATE': 'date', 'TITRE': 'titre', 'RESUME': 'resume',
-  'DEVOIRS': 'devoirs', 'LIVRABLE': 'livrable', 'NOTE COACH': 'note',
+  'DEVOIRS': 'devoirs', 'LIVRABLE': 'livrable', 'NOTIONS': 'notions', 'NOTE COACH': 'note',
 };
 const FICHE_LABELS = {
   eleve: 'ÉLÈVE', date: 'DATE', titre: 'TITRE', resume: 'RÉSUMÉ',
-  devoirs: 'DEVOIRS', livrable: 'LIVRABLE', note: 'NOTE COACH',
+  devoirs: 'DEVOIRS', livrable: 'LIVRABLE', notions: 'NOTIONS', note: 'NOTE COACH',
 };
+// Sections facultatives : leur absence n'est pas signalée
+const FICHE_OPTIONAL = ['notions'];
+
+// ── Notions (data/notions.json) : nom OU id, sans accents/casse/apostrophes ──
+let NOTIONS_INDEX = null;        // { byKey: Map(key → { id, name }), byId: Map }
+let notionsIndexPromise = null;
+
+function notionKey(str) {
+  return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[’‘`´]/g, "'")
+    .replace(/[–—−]/g, '-')
+    .replace(/♭/g, 'b').replace(/♯/g, '#')
+    .replace(/\s+/g, ' ').trim();
+}
+function notionSlug(str) {
+  return notionKey(str).replace(/[^a-z0-9#]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function loadNotionsIndex() {
+  if (notionsIndexPromise) return notionsIndexPromise;
+  notionsIndexPromise = fetch('/data/notions.json', { credentials: 'same-origin' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      const byKey = new Map(), byId = new Map(), stripped = new Map();
+      for (const n of (data && data.notions) || []) {
+        const item = { id: n.id, name: n.name };
+        byId.set(n.id, item);
+        byKey.set(notionKey(n.name), item);
+        byKey.set(notionKey(n.id), item);
+        // « Accords enrichis (add9, 9, 11, 13) » → aussi « Accords enrichis »
+        const short = notionKey(n.name.replace(/\s*\([^)]*\)\s*$/, ''));
+        if (short) stripped.set(short, stripped.has(short) ? null : item);
+      }
+      stripped.forEach((item, key) => { if (item && !byKey.has(key)) byKey.set(key, item); });
+      NOTIONS_INDEX = { byKey, byId };
+      return NOTIONS_INDEX;
+    })
+    .catch(() => { notionsIndexPromise = null; return null; });
+  return notionsIndexPromise;
+}
+
+function findNotion(label) {
+  if (!NOTIONS_INDEX) return null;
+  return NOTIONS_INDEX.byKey.get(notionKey(label)) || NOTIONS_INDEX.byId.get(notionSlug(label)) || null;
+}
+
+// « A · B, C (x, y) » → ['A', 'B', 'C (x, y)'] (séparateurs hors parenthèses)
+function splitNotionLabels(text) {
+  const out = [];
+  let depth = 0, cur = '';
+  for (const ch of String(text || '')) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth = Math.max(0, depth - 1);
+    if (depth === 0 && (ch === '·' || ch === ',' || ch === '•' || ch === '\n' || ch === ';')) { out.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out.map(x => x.replace(/^\s*[-*]\s+/, '').trim()).filter(Boolean);
+}
+
+// Texte NOTIONS → { ids, names, unknown }
+function parseNotionsText(text) {
+  const ids = [], names = [], unknown = [];
+  for (const label of splitNotionLabels(text)) {
+    const n = findNotion(label);
+    if (!n) { unknown.push(label); continue; }
+    if (!ids.includes(n.id)) { ids.push(n.id); names.push(n.name); }
+  }
+  return { ids, names, unknown };
+}
+
+function notionNames(ids) {
+  return (ids || []).map(id => (NOTIONS_INDEX && NOTIONS_INDEX.byId.get(id) ? NOTIONS_INDEX.byId.get(id).name : id));
+}
+
+function notionChipsHtml(parsed) {
+  if (!parsed.names.length && !parsed.unknown.length) return '<p class="fp-empty">—</p>';
+  return '<div class="notion-chips">' +
+    parsed.names.map(n => `<span class="notion-chip">${escapeHtml(n)}</span>`).join('') +
+    parsed.unknown.map(n => `<span class="notion-chip unknown" title="Notion inconnue : ignorée">${escapeHtml(n)} ?</span>`).join('') +
+    '</div>';
+}
 
 function foldText(str) {
   return String(str || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -2175,6 +2659,9 @@ function applyFiche() {
   const text = document.getElementById('ficheInput').value;
   ficheMismatch = false;
   showFicheMismatch(null);
+  // Plusieurs fiches collées (une ligne ÉLÈVE: par fiche) : aperçu groupé
+  if (quickMode === 'publish' && splitFicheBlocks(text).length >= 2) { applyBulk(text); return; }
+  leaveBulk();
   if (!text.trim()) { setFicheReport([], false); renderFichePreview(); return; }
   const sec = parseFiche(text);
   if (!Object.keys(sec).length) {
@@ -2183,7 +2670,7 @@ function applyFiche() {
     return;
   }
   const notes = [];
-  const missing = Object.values(FICHE_KEYS).filter(k => !(k in sec));
+  const missing = Object.values(FICHE_KEYS).filter(k => !(k in sec) && !FICHE_OPTIONAL.includes(k));
   if (missing.length) notes.push('Sections manquantes (champs laissés tels quels) : ' + missing.map(k => FICHE_LABELS[k]).join(', ') + '.');
 
   const set = (id, v) => { document.getElementById(id).value = v; };
@@ -2212,15 +2699,19 @@ function applyFiche() {
     if (n.length > 1000) notes.push('NOTE COACH tronquée à 1000 caractères.');
     set('quickNote', n.slice(0, 1000));
   }
+  if ('notions' in sec) {
+    set('quickNotions', splitNotionLabels(sec.notions.join('\n')).join(' · '));
+    const unk = parseNotionsText(sec.notions.join('\n')).unknown;
+    if (unk.length) notes.push(`Notion${unk.length > 1 ? 's' : ''} inconnue${unk.length > 1 ? 's' : ''} (ignorée${unk.length > 1 ? 's' : ''}) : ${unk.join(', ')}.`);
+  }
 
   // Contrôle élève : comparé au nom, au slug et à leur premier mot
   if ('eleve' in sec) {
     const raw = sec.eleve.join(' ');
     const who = foldText(raw);
     const nom = (clientCache[studentId] || {}).nom || '';
-    const accepted = [studentId, studentId.split('-')[0], nom, nom.split(/\s+/)[0]].map(foldText).filter(Boolean);
     if (!who) notes.push("ÉLÈVE vide : impossible de vérifier l'élève.");
-    else if (!accepted.includes(who)) {
+    else if (!ficheStudentMatches(raw, studentId)) {
       ficheMismatch = true;
       showFicheMismatch(`<strong>Attention : la fiche est pour « ${escapeHtml(raw)} »</strong>, mais l'élève ouvert est <strong>${escapeHtml(nom || studentId)}</strong>. Publication bloquée tant que tu n'as pas confirmé.`);
       notes.unshift("⚠ Élève différent de l'élève ouvert : confirme avant de publier.");
@@ -2232,6 +2723,244 @@ function applyFiche() {
 }
 window.applyFiche = applyFiche;
 
+// ── Collage groupé : plusieurs fiches (une ligne ÉLÈVE: par fiche) ──
+// Aperçu de chaque cours (session / cours calculés par le serveur en
+// dry_run), erreurs par fiche, puis « Publier les N séances » en une
+// seule écriture (POST /seance { seances: [...] }).
+let bulkItems = [];             // [{ fields, errors, warns, mismatch, who, replaceId, dupe, notions, coursLabel }]
+let quickPreviewCours = null;   // aperçu d'une fiche seule : { date, label }
+let coursPreviewSig = '';
+let coursPreviewTimer = null;
+let bulkDryTimer = null;
+let bulkDrySeq = 0;
+
+function splitFicheBlocks(text) {
+  const blocks = [];
+  let cur = null;
+  for (const line of String(text || '').replace(/\r/g, '').split('\n')) {
+    const m = line.match(/^\s*(?:#+\s*)?(?:\*\*)?\s*([^:*#]+?)\s*(?:\*\*)?\s*:/);
+    if (m && FICHE_KEYS[foldText(m[1])] === 'eleve') { cur = []; blocks.push(cur); }
+    if (cur) cur.push(line);
+  }
+  return blocks.map(b => b.join('\n'));
+}
+
+// ÉLÈVE de la fiche = élève ouvert ? (nom, slug et leur premier mot)
+function ficheStudentMatches(raw, studentId) {
+  const who = foldText(raw);
+  const nom = (clientCache[studentId] || {}).nom || '';
+  const accepted = [studentId, studentId.split('-')[0], nom, nom.split(/\s+/)[0]].map(foldText).filter(Boolean);
+  return !who || accepted.includes(who);
+}
+
+function coursLabelOf(entry) {
+  if (!entry) return '';
+  if (entry.session) return `Session ${entry.session} · Cours ${entry.cours}`;
+  return entry.n ? `Cours ${entry.n}` : '';
+}
+
+function bulkItemBody(it) {
+  const body = { ...it.fields };
+  if (it.replaceId) body.replace_id = it.replaceId;
+  return body;
+}
+
+function buildBulkItems(text, studentId) {
+  const seen = {};
+  return splitFicheBlocks(text).map((block, i) => {
+    const sec = parseFiche(block);
+    const errors = [], warns = [];
+    const date = ((sec.date || [])[0] || '').trim();
+    if (!isValidIsoDate(date)) errors.push(`DATE invalide (« ${date || 'vide'} », attendu AAAA-MM-JJ).`);
+    else if (seen[date] !== undefined) errors.push(`Même date que la fiche ${seen[date] + 1} de ce collage.`);
+    else seen[date] = i;
+    let titre = (sec.titre || []).join(' ').trim();
+    if (!titre) errors.push('TITRE manquant.');
+    else if (titre.length > 80) { warns.push('TITRE tronqué à 80 caractères.'); titre = titre.slice(0, 80); }
+    let livrable = (sec.livrable || []).join(' ').trim();
+    if (livrable.length > 200) { warns.push('LIVRABLE tronqué à 200 caractères.'); livrable = livrable.slice(0, 200); }
+    let note = (sec.note || []).join('\n');
+    if (note.length > 1000) { warns.push('NOTE COACH tronquée à 1000 caractères.'); note = note.slice(0, 1000); }
+    const notions = parseNotionsText((sec.notions || []).join('\n'));
+    if (notions.unknown.length) warns.push(`Notion${notions.unknown.length > 1 ? 's' : ''} inconnue${notions.unknown.length > 1 ? 's' : ''} (ignorée${notions.unknown.length > 1 ? 's' : ''}) : ${notions.unknown.join(', ')}.`);
+    const who = (sec.eleve || []).join(' ').trim();
+    const mismatch = !ficheStudentMatches(who, studentId);
+    if (!who) warns.push("ÉLÈVE vide : impossible de vérifier l'élève.");
+    const dupe = isValidIsoDate(date) ? quickSeances.find(x => x && x.id && x.date === date) || null : null;
+    return {
+      fields: {
+        date, titre,
+        resume: sec.resume || [], devoirs: sec.devoirs || [],
+        livrable, note_coach: note.trim(), notions: notions.ids,
+      },
+      errors, warns, mismatch, who, notions,
+      dupe, replaceId: dupe ? dupe.id : null,
+      coursLabel: '',
+    };
+  });
+}
+
+function bulkBlocker() {
+  if (!bulkItems.length) return null;
+  const bad = bulkItems.filter(it => it.errors.length).length;
+  if (bad) return `${bad} fiche${bad > 1 ? 's' : ''} à corriger avant de publier.`;
+  if (ficheMismatch && !document.getElementById('ficheMismatchOk').checked) {
+    return "Une fiche concerne un autre élève : coche la confirmation avant de publier.";
+  }
+  return null;
+}
+
+function renderBulkPreview() {
+  const box = document.getElementById('bulkPreview');
+  const list = items => '<ul class="bullets">' + items.map(x => `<li>${escapeHtml(x)}</li>`).join('') + '</ul>';
+  box.innerHTML = `<div class="fp-label">Aperçu · ${bulkItems.length} fiches</div>` + bulkItems.map((it, i) => {
+    const f = it.fields;
+    const kicker = [it.coursLabel || `Fiche ${i + 1}`, isValidIsoDate(f.date) ? fmtSessionDate(f.date) : 'date à corriger'].join(' · ');
+    const meta = [
+      `${f.devoirs.length} devoir${f.devoirs.length > 1 ? 's' : ''}`,
+      `${f.resume.length} point${f.resume.length > 1 ? 's' : ''} de résumé`,
+      f.livrable ? 'livrable' : null,
+      f.note_coach ? '🔒 note coach (privée)' : null,
+    ].filter(Boolean).join(' · ');
+    const infos = [];
+    if (it.mismatch) infos.push(`Fiche pour « ${it.who} », pas pour l'élève ouvert.`);
+    if (it.dupe) infos.push(`Remplacera la séance déjà publiée le ${fmtSessionDate(it.dupe.date)} (« ${it.dupe.titre || 'Sans titre'} »).`);
+    return `<article class="bulk-item${it.errors.length ? ' has-error' : ''}">
+      <div class="bulk-kicker">${escapeHtml(kicker)}</div>
+      <div class="bulk-title">${f.titre ? escapeHtml(f.titre) : '<span class="fp-missing">Titre manquant</span>'}</div>
+      <div class="bulk-meta">${escapeHtml(meta)}</div>
+      ${it.notions.names.length || it.notions.unknown.length ? notionChipsHtml(it.notions) : ''}
+      ${it.errors.length ? `<ul class="bulk-errors">${it.errors.map(e => `<li>${escapeHtml(e)}</li>`).join('')}</ul>` : ''}
+      ${it.warns.length || infos.length ? `<ul class="bulk-warns">${infos.concat(it.warns).map(e => `<li>${escapeHtml(e)}</li>`).join('')}</ul>` : ''}
+      <details><summary>Voir la fiche</summary>
+        <div class="fp-section fp-devoirs"><div class="ds-section-label">Devoirs</div>${f.devoirs.length ? list(f.devoirs) : '<p class="fp-empty">—</p>'}</div>
+        <div class="fp-section"><div class="ds-section-label">Livrable</div><p class="fp-text">${f.livrable ? escapeHtml(f.livrable) : '—'}</p></div>
+        <div class="fp-section"><div class="ds-section-label">Résumé</div>${f.resume.length ? list(f.resume) : '<p class="fp-empty">—</p>'}</div>
+        <div class="fp-section fp-private"><div class="ds-section-label">🔒 Note coach</div>${f.note_coach ? `<p class="fp-text">${escapeHtml(f.note_coach).replace(/\n/g, '<br>')}</p>` : '<p class="fp-empty">—</p>'}</div>
+      </details>
+    </article>`;
+  }).join('');
+  box.hidden = false;
+  updatePublishState();
+}
+
+// Numéros de session / cours : aperçu serveur sans écriture
+function scheduleBulkDryRun(studentId) {
+  clearTimeout(bulkDryTimer);
+  if (!bulkItems.length || bulkItems.some(it => it.errors.length)) return;
+  const seq = ++bulkDrySeq;
+  bulkDryTimer = setTimeout(async () => {
+    try {
+      const res = await fetch(`/api/eleves/${encodeURIComponent(studentId)}/seance`, {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seances: bulkItems.map(bulkItemBody), dry_run: true }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (seq !== bulkDrySeq || quickUpdateActiveId !== studentId) return;
+      if (res.ok && Array.isArray(j.entries)) {
+        j.entries.forEach((e, i) => { if (bulkItems[i]) bulkItems[i].coursLabel = coursLabelOf(e); });
+      } else if (Array.isArray(j.errors)) {
+        j.errors.forEach(e => { if (bulkItems[e.index]) bulkItems[e.index].errors.push(e.error); });
+      }
+      renderBulkPreview();
+    } catch (e) { /* aperçu sans numéros */ }
+  }, 250);
+}
+
+function applyBulk(text) {
+  const studentId = quickUpdateActiveId;
+  document.getElementById('manualBox').hidden = true;
+  document.getElementById('fichePreview').hidden = true;
+  bulkItems = buildBulkItems(text, studentId);
+  const mism = bulkItems.filter(it => it.mismatch);
+  ficheMismatch = mism.length > 0;
+  const nom = (clientCache[studentId] || {}).nom || studentId;
+  showFicheMismatch(ficheMismatch
+    ? `<strong>Attention : ${mism.length} fiche${mism.length > 1 ? 's sont' : ' est'} pour un autre élève (« ${escapeHtml(mism.map(it => it.who).join(' », « '))} »)</strong>, mais l'élève ouvert est <strong>${escapeHtml(nom)}</strong>. Publication bloquée tant que tu n'as pas confirmé.`
+    : null);
+  const bad = bulkItems.filter(it => it.errors.length).length;
+  setFicheReport([`${bulkItems.length} fiches reconnues${bad ? ` · ${bad} à corriger` : ''}.`], bad > 0);
+  renderBulkPreview();
+  scheduleBulkDryRun(studentId);
+}
+
+function leaveBulk() {
+  if (!bulkItems.length && document.getElementById('bulkPreview').hidden) return;
+  bulkItems = [];
+  clearTimeout(bulkDryTimer);
+  document.getElementById('bulkPreview').hidden = true;
+  document.getElementById('bulkPreview').innerHTML = '';
+  document.getElementById('manualBox').hidden = false;
+}
+
+async function submitBulk() {
+  const studentId = quickUpdateActiveId;
+  const errorEl = document.getElementById('quickUpdateError');
+  const submitBtn = document.getElementById('quickUpdateSubmit');
+  const blocker = bulkBlocker();
+  if (blocker) {
+    errorEl.textContent = blocker;
+    if (ficheMismatch) document.getElementById('ficheMismatch').scrollIntoView({ block: 'center' });
+    return;
+  }
+  const count = bulkItems.length;
+  submitBtn.dataset.busy = '1';
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Publication…';
+  try {
+    const res = await fetch(`/api/eleves/${encodeURIComponent(studentId)}/seance`, {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ seances: bulkItems.map(bulkItemBody) }),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok || !payload.ok) {
+      if (Array.isArray(payload.errors)) {
+        payload.errors.forEach(e => { if (bulkItems[e.index]) bulkItems[e.index].errors.push(e.error); });
+        renderBulkPreview();
+      }
+      throw new Error(payload.error || `HTTP ${res.status}`);
+    }
+    writeDraft(studentId, '');
+    applySeancesPayload(studentId, payload);
+    const lines = (payload.entries || []).map(e =>
+      `${escapeHtml(coursLabelOf(e) || 'Séance')} · ${escapeHtml(fmtSessionDate(e.date))} · ${escapeHtml(e.titre)}`);
+    bulkItems = [];
+    showQuickDone(studentId, `<strong>${count} séances publiées ✓</strong><br>${lines.join('<br>')}`);
+  } catch (e) {
+    errorEl.textContent = 'Erreur : ' + (e.message || 'réessaie');
+  } finally {
+    delete submitBtn.dataset.busy;
+    updatePublishState();
+  }
+}
+
+// Fiche seule : « Session 1 · Cours 3 » dans l'aperçu (dry_run serveur)
+function scheduleCoursPreview(f) {
+  const studentId = quickUpdateActiveId;
+  if (!studentId || bulkItems.length || !isValidIsoDate(f.date)) return;
+  const dupe = sameDateSeance(f);
+  const replaceId = quickMode === 'edit' ? (quickEditSeance && quickEditSeance.id) : (dupe && dupe.id);
+  const sig = [studentId, f.date, replaceId || ''].join('|');
+  if (sig === coursPreviewSig) return;
+  coursPreviewSig = sig;
+  clearTimeout(coursPreviewTimer);
+  coursPreviewTimer = setTimeout(async () => {
+    const body = { ...f, titre: f.titre || 'Aperçu', dry_run: true };
+    if (replaceId) body.replace_id = replaceId;
+    try {
+      const res = await fetch(`/api/eleves/${encodeURIComponent(studentId)}/seance`, {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (coursPreviewSig !== sig || quickUpdateActiveId !== studentId) return;
+      const e = res.ok && Array.isArray(j.entries) ? j.entries[0] : null;
+      quickPreviewCours = e ? { date: f.date, label: coursLabelOf(e) } : null;
+      if (!bulkItems.length) renderFichePreview();
+    } catch (err) { /* aperçu sans numéro de cours */ }
+  }, 300);
+}
+
 // Valeurs qui seront publiées (lues dans les champs)
 function readSeanceFields() {
   const lines = id => document.getElementById(id).value.split('\n').map(x => x.trim()).filter(Boolean);
@@ -2242,6 +2971,7 @@ function readSeanceFields() {
     devoirs: lines('quickDevoirs'),
     livrable: document.getElementById('quickLivrable').value.trim(),
     note_coach: document.getElementById('quickNote').value.trim(),
+    notions: parseNotionsText(document.getElementById('quickNotions').value).ids,
   };
 }
 
@@ -2263,6 +2993,17 @@ function submitLabel(f) {
 }
 
 function updatePublishState() {
+  if (bulkItems.length) {
+    const blocker = bulkBlocker();
+    const btn = document.getElementById('quickUpdateSubmit');
+    if (btn.dataset.busy !== '1') {
+      btn.disabled = !!blocker;
+      btn.textContent = `Publier les ${bulkItems.length} séances`;
+    }
+    document.getElementById('quickPublishExtra').hidden = true;
+    document.getElementById('quickUpdateError').textContent = blocker || '';
+    return;
+  }
   const f = readSeanceFields();
   const blocker = publishBlocker(f);
   const btn = document.getElementById('quickUpdateSubmit');
@@ -2286,7 +3027,9 @@ function renderFichePreview() {
     ? (quickEditSeance && quickEditSeance.n ? `Séance ${quickEditSeance.n}` : 'Séance')
     : dupe ? (dupe.n ? `Séance ${dupe.n}` : 'Séance')
     : (quickNextN ? `Séance ${quickNextN}` : 'Nouvelle séance');
-  const kicker = [head, isValidIsoDate(f.date) ? fmtSessionDate(f.date) : 'date à corriger'].join(' · ');
+  const coursLabel = quickPreviewCours && quickPreviewCours.date === f.date ? quickPreviewCours.label : '';
+  const kicker = [coursLabel || head, isValidIsoDate(f.date) ? fmtSessionDate(f.date) : 'date à corriger'].join(' · ');
+  const notionsParsed = parseNotionsText(document.getElementById('quickNotions').value);
   const dupeHtml = dupe
     ? `<div class="fp-dupe">Une séance existe déjà le ${escapeHtml(fmtSessionDate(dupe.date))} : « ${escapeHtml(dupe.titre || 'Sans titre')} ». Elle sera remplacée par celle-ci.</div>`
     : '';
@@ -2298,9 +3041,11 @@ function renderFichePreview() {
     <div class="fp-section fp-devoirs"><div class="ds-section-label">Devoirs à préparer</div>${f.devoirs.length ? list(f.devoirs) : '<p class="fp-empty">—</p>'}</div>
     <div class="fp-section"><div class="ds-section-label">Livrable</div><p class="fp-text">${f.livrable ? escapeHtml(f.livrable) : '—'}</p></div>
     <div class="fp-section"><div class="ds-section-label">Résumé</div>${f.resume.length ? list(f.resume) : '<p class="fp-empty">—</p>'}</div>
+    <div class="fp-section"><div class="ds-section-label">Notions vues</div>${notionChipsHtml(notionsParsed)}</div>
     <div class="fp-section fp-private"><div class="ds-section-label">🔒 Note coach <span class="quick-hint">(privée, jamais montrée à l'élève)</span></div>${f.note_coach ? `<p class="fp-text">${escapeHtml(f.note_coach).replace(/\n/g, '<br>')}</p>` : '<p class="fp-empty">—</p>'}</div>`;
   box.hidden = false;
   updatePublishState();
+  scheduleCoursPreview(f);
 }
 
 // Collage / frappe dans la fiche : lecture automatique (aucune publication)
@@ -2311,7 +3056,7 @@ document.getElementById('ficheInput').addEventListener('input', function () {
   if (quickMode === 'publish' && quickUpdateActiveId) writeDraft(quickUpdateActiveId, this.value);
 });
 // Correction à la main : l'aperçu suit les champs
-for (const id of ['quickDate', 'quickTitre', 'quickResume', 'quickDevoirs', 'quickLivrable', 'quickNote']) {
+for (const id of ['quickDate', 'quickTitre', 'quickResume', 'quickDevoirs', 'quickLivrable', 'quickNote', 'quickNotions']) {
   document.getElementById(id).addEventListener('input', renderFichePreview);
 }
 
@@ -2321,6 +3066,7 @@ async function submitSeance(forceNew) {
   if (!quickUpdateActiveId) return;
   clearTimeout(ficheParseTimer);
   if (document.getElementById('ficheInput').value.trim()) applyFiche();
+  if (bulkItems.length) { submitBulk(); return; }
   const studentId = quickUpdateActiveId;
   const errorEl = document.getElementById('quickUpdateError');
   const submitBtn = document.getElementById('quickUpdateSubmit');

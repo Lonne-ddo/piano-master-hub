@@ -63,6 +63,7 @@ const PROTECTED_FIELDS = [
   'nb_seances',
   'accompagnement',
   'seances_anterieures',
+  'sessions',
   '_patchedAt',
 ];
 
@@ -630,6 +631,12 @@ export async function onRequestPatch({ params, request, env }) {
       manualEdit: true,
       _editedAt: new Date().toISOString(),
     };
+  }
+
+  // body.derniere_seance = null → supprime la « dernière séance » stockée
+  // (ex. ancienne séance issue de la synchro Google Doc)
+  if (body.derniere_seance === null) {
+    delete updated.derniere_seance;
   }
 
   // body.derniere_seance_unflag = true → delete manualEdit flag

@@ -2,9 +2,12 @@
 // Utilisé par POST /api/eleves/:slug/seance (publication) et
 // PUT/DELETE /api/eleves/:slug/seances/:id (modification, suppression).
 //
-// Entrée : { date, titre, resume[], devoirs[], livrable?, note_coach? }
+// Entrée : { date, titre, resume[], devoirs[], livrable?, note_coach?, notions[]? }
 //   n : recalculé à chaque écriture = séances antérieures + rang
 //       chronologique (un `n` envoyé par le client est ignoré).
+//   notions : ids de data/notions.json (ids inconnus ignorés).
+//   session / cours : rattachement au cours le plus proche (_lib/sessions.js),
+//       recalculé à chaque écriture (un rattachement envoyé est ignoré).
 //
 // Effets :
 //   - seances:<slug>  : publication = AJOUT (jamais d'écrasement) ;
@@ -14,12 +17,15 @@
 //   - stats           : recalculées depuis l'historique (cf. _lib/eleves-stats.js)
 
 import { parseIsoDate, computeEleveStats, seancesAnterieures } from './eleves-stats.js';
+import { effectiveSessions, linkSeances } from './sessions.js';
+import { cleanNotionIds } from './notions-index.js';
 
 export const SEANCE_LIMITS = {
   titre: 80,
   item: 500,       // caractères par puce (résumés issus du transcripteur)
   items: 30,       // puces max par liste
   history: 200,    // séances conservées dans seances:<slug>
+  batch: 40,       // séances max par publication groupée
   livrable: 200,
   note_coach: 1000,
 };
@@ -61,7 +67,8 @@ export function validateSeanceBody(body) {
   if (!resume || !devoirs) return { ok: false, status: 400, error: 'resume et devoirs : listes attendues' };
   const livrable = cleanText(body.livrable, SEANCE_LIMITS.livrable);
   const note_coach = cleanText(body.note_coach, SEANCE_LIMITS.note_coach);
-  return { ok: true, fields: { date, titre, resume, devoirs, livrable, note_coach } };
+  const notions = cleanNotionIds(body.notions);
+  return { ok: true, fields: { date, titre, resume, devoirs, livrable, note_coach, notions } };
 }
 
 // Tri chronologique stable : date de séance, puis ordre de saisie.
@@ -88,6 +95,7 @@ export async function commitHistory(env, slug, record, history) {
   if (history.length > SEANCE_LIMITS.history) history = history.slice(history.length - SEANCE_LIMITS.history);
   const anterieures = seancesAnterieures(record);
   history.forEach((s, i) => { s.n = anterieures + i + 1; });
+  linkSeances(history, effectiveSessions(record, history));
 
   const now = new Date().toISOString();
   const latest = history[history.length - 1] || null;
@@ -158,6 +166,64 @@ export async function saveSeance(env, slug, body) {
   const res = await commitHistory(env, r.slug, r.record, history);
   if (!res.ok) return res;
   return { ok: true, entry, data: res.data, seances: res.seances };
+}
+
+// Publication groupée : plusieurs séances en une seule écriture.
+// items : [{ ...séance, replace_id? }] — replace_id remplace une séance
+// existante (doublon de date confirmé dans l'aperçu).
+// dryRun : rien n'est écrit ; renvoie n / session / cours de chaque séance.
+// Retourne { ok: true, entries, data?, seances? }
+//       ou { ok: false, status, error, errors?: [{ index, error }] }.
+export async function saveSeances(env, slug, items, { dryRun = false } = {}) {
+  if (!Array.isArray(items) || !items.length) return { ok: false, status: 400, error: 'seances : liste attendue' };
+  if (items.length > SEANCE_LIMITS.batch) return { ok: false, status: 400, error: `${SEANCE_LIMITS.batch} séances max par publication` };
+  const r = await loadRecord(env, slug);
+  if (!r.ok) return r;
+
+  const history = await readSeances(env, r.slug);
+  const now = new Date().toISOString();
+  const errors = [];
+  const entries = [];
+  const seenDates = new Set();
+  const replaced = new Set();
+  items.forEach((item, index) => {
+    const v = validateSeanceBody(item);
+    if (!v.ok) { errors.push({ index, error: v.error }); return; }
+    if (seenDates.has(v.fields.date)) { errors.push({ index, error: 'Deux fiches à la même date dans ce collage' }); return; }
+    seenDates.add(v.fields.date);
+    const replaceId = item && typeof item.replace_id === 'string' ? item.replace_id : null;
+    if (replaceId) {
+      const idx = history.findIndex(s => s && s.id === replaceId);
+      if (idx === -1) { errors.push({ index, error: 'Séance à remplacer introuvable' }); return; }
+      const prev = history[idx];
+      const entry = { ...prev, ...v.fields, id: prev.id, createdAt: prev.createdAt, updatedAt: now };
+      history[idx] = entry;
+      entries[index] = entry;
+      replaced.add(index);
+    } else {
+      const entry = { id: crypto.randomUUID(), n: null, ...v.fields, createdAt: now };
+      // createdAt distinct par rang : ordre stable pour deux séances le même jour
+      entry.createdAt = new Date(Date.parse(now) + index).toISOString();
+      history.push(entry);
+      entries[index] = entry;
+    }
+  });
+  if (errors.length) return { ok: false, status: 400, error: 'Fiches invalides', errors };
+
+  if (dryRun) {
+    const sorted = sortHistory(history.map(s => s));
+    const anterieures = seancesAnterieures(r.record);
+    sorted.forEach((s, i) => { s.n = anterieures + i + 1; });
+    linkSeances(sorted, effectiveSessions(r.record, sorted));
+    return {
+      ok: true,
+      entries: entries.map((e, i) => ({ n: e.n, date: e.date, session: e.session, cours: e.cours, replaced: replaced.has(i) })),
+    };
+  }
+
+  const res = await commitHistory(env, r.slug, r.record, history);
+  if (!res.ok) return res;
+  return { ok: true, entries, data: res.data, seances: res.seances };
 }
 
 // Remplace titre, date, résumé, devoirs, livrable, note_coach d'une séance.

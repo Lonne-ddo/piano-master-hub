@@ -9,6 +9,11 @@
 //   - sans_fin          : date_debut seule, pas de date de fin ni de progression
 // Les surcharges manuelles (record.stats_override.date_debut / date_fin)
 // restent prioritaires sur le calcul automatique.
+// Avec des sessions (cf. _lib/sessions.js) : date_debut = 1er cours de la
+// 1re session, date_fin = 8e cours de la session courante (la surcharge de
+// fin n'est plus utilisée), progression = temps écoulé dans cette session.
+
+import { effectiveSessions, currentSession, lastCoursDate } from './sessions.js';
 
 const MONTHS_LONG_FR = [
   'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
@@ -83,10 +88,21 @@ export function computeEleveStats(record, history) {
   const anterieures = seancesAnterieures(record);
   const nb = anterieures + publiees;
 
-  const dateDebut = isSet(ov.date_debut) ? ov.date_debut : firstSeanceDate(history);
+  const sessions = accompagnement === 'avec_fin' ? effectiveSessions(record, history) : [];
+  const current = currentSession(sessions);
+  const sessionsDebut = sessions.length ? sessions[0].cours[0].date : null;
+  const sessionFin = lastCoursDate(current);
+
+  const dateDebut = isSet(ov.date_debut) ? ov.date_debut : (sessionsDebut || firstSeanceDate(history));
   let dateFin = null;
+  let progDebut = dateDebut;
   if (accompagnement === 'avec_fin') {
-    dateFin = isSet(ov.date_fin) ? ov.date_fin : (dateDebut ? addDaysIso(dateDebut, DUREE_AVEC_FIN_JOURS) : null);
+    if (sessionFin) {
+      dateFin = sessionFin;
+      progDebut = (current && current.cours[0].date) || dateDebut;
+    } else {
+      dateFin = isSet(ov.date_fin) ? ov.date_fin : (dateDebut ? addDaysIso(dateDebut, DUREE_AVEC_FIN_JOURS) : null);
+    }
   }
 
   return {
@@ -100,10 +116,12 @@ export function computeEleveStats(record, history) {
     date_debut_label: labelFr(dateDebut),
     date_fin: dateFin,
     date_fin_label: labelFr(dateFin),
-    progression_pct: accompagnement === 'avec_fin' ? computeProgressionPct(dateDebut, dateFin) : null,
+    progression_pct: accompagnement === 'avec_fin' ? computeProgressionPct(progDebut, dateFin) : null,
+    session_courante: current ? current.n : null,
+    nb_sessions: sessions.length,
     override_active: {
       date_debut:  isSet(ov.date_debut),
-      date_fin:    accompagnement === 'avec_fin' && isSet(ov.date_fin),
+      date_fin:    accompagnement === 'avec_fin' && !sessionFin && isSet(ov.date_fin),
       total_cours: isSet(ov.total_cours),
     },
   };
