@@ -1074,6 +1074,8 @@
     .ss-status.next { color: var(--ss-gold); }
     .ss-status.shifted { color: var(--ss-violet-pale); }
     .ss-status small { display: block; font-weight: 500; color: var(--ss-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ss-status .ss-booked { color: var(--ss-gold); }
+    .ss-status .ss-booked a { color: inherit; text-decoration: underline; }
     .ss-shift { justify-self: end; min-height: 40px; }
     .ss-help { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ss-text-3); }
     .ss-auto { font-size: 12px; color: var(--ss-violet-pale); }
@@ -2070,6 +2072,15 @@ function coursStatus(studentId, sess, c, nextKey) {
   return { cls: '', label: 'À venir' };
 }
 
+// Lesson booked from the student space: who booked + link to the Google event.
+function bookedBadge(c) {
+  if (!c.booked_by) return '';
+  const who = c.booked_by === 'admin' ? 'Réservé par toi' : 'Réservé par l’élève';
+  const link = c.event_link && /^https:\/\//.test(c.event_link)
+    ? ` · <a href="${escapeHtml(c.event_link)}" target="_blank" rel="noopener">voir l’événement</a>` : '';
+  return `<small class="ss-booked">${who}${link}</small>`;
+}
+
 function sessionTabLabel(studentId, sess) {
   const published = sess.cours.filter(c => seanceForCours(studentId, sess.n, c.n)).length;
   const dates = sess.cours.map(c => c.date).filter(Boolean);
@@ -2126,7 +2137,7 @@ function renderSessionsCard(studentId) {
       return `<div class="ss-row${hl ? ' is-hl' : ''}">
         <span class="ss-row-n">Cours ${c.n}</span>
         ${dateCell}
-        <span class="ss-status ${st.cls}">${escapeHtml(st.label)}${st.sub ? `<small>${escapeHtml(st.sub)}</small>` : ''}</span>
+        <span class="ss-status ${st.cls}">${escapeHtml(st.label)}${st.sub ? `<small>${escapeHtml(st.sub)}</small>` : ''}${bookedBadge(c)}</span>
         <button type="button" class="ss-btn small ss-shift" onclick="shiftCours('${sid}', ${sess.n}, ${c.n})"${!c.date || st.cls === 'published' ? ' disabled' : ''}>Décaler d'une semaine</button>
       </div>`;
     }).join('');

@@ -56,10 +56,23 @@ export function todayIso() {
 }
 
 // ── Nettoyage d'une liste de sessions (stockée ou reçue) ─────────
+// Champs de réservation (Google Agenda) conservés sur un cours réservé.
+const EVENT_ID_RE = /^[A-Za-z0-9_-]{1,1024}$/;
+function cleanBooking(c) {
+  if (!c || typeof c.event_id !== 'string' || !EVENT_ID_RE.test(c.event_id)) return {};
+  const out = { event_id: c.event_id };
+  if (typeof c.event_link === 'string' && /^https:\/\//.test(c.event_link) && c.event_link.length <= 2048) out.event_link = c.event_link;
+  if (c.booked_by === 'eleve' || c.booked_by === 'admin') out.booked_by = c.booked_by;
+  if (typeof c.booked_at === 'string' && c.booked_at.length <= 40) out.booked_at = c.booked_at;
+  if (Number.isInteger(c.ics_seq) && c.ics_seq >= 0 && c.ics_seq < 1000) out.ics_seq = c.ics_seq;
+  return out;
+}
+
 function cleanCours(c) {
   return {
     date: c && isIsoDate(c.date) ? c.date : null,
     heure: c && isTime(c.heure) ? c.heure : '',
+    ...cleanBooking(c),
   };
 }
 
@@ -71,7 +84,7 @@ export function cleanSessions(raw) {
       ...cleanCours(s && Array.isArray(s.cours) ? s.cours[k] : null),
     }));
     const initialRaw = s && Array.isArray(s.initial) && s.initial.length === COURS_PER_SESSION ? s.initial : cours;
-    const out = { n: i + 1, cours, initial: initialRaw.map(cleanCours) };
+    const out = { n: i + 1, cours, initial: initialRaw.map(c => ({ date: cleanCours(c).date, heure: cleanCours(c).heure })) };
     if (s && s.auto === true) out.auto = true;
     return out;
   });
@@ -275,7 +288,7 @@ export function applySessionAction(record, history, body) {
   }
 
   if (action === 'reset') {
-    sess.cours = sess.initial.map((c, k) => ({ n: k + 1, date: c.date, heure: c.heure }));
+    sess.cours = sess.initial.map((c, k) => ({ ...sess.cours[k], n: k + 1, date: c.date, heure: c.heure }));
     return { ok: true, sessions };
   }
 
@@ -291,13 +304,16 @@ export function applySessionAction(record, history, body) {
   return fail('Action inconnue');
 }
 
-// Forme exposée. Dates de départ (statut « décalé ») : admin uniquement.
+// Forme exposée. Dates de départ (statut « décalé ») et lien de l'événement
+// Google : admin uniquement. L'élève sait seulement qu'un cours est réservé.
 export function publicSessions(sessions, { withInitial = false } = {}) {
   return (sessions || []).map(s => ({
     n: s.n,
     cours: s.cours.map((c, k) => ({
       n: c.n, date: c.date, heure: c.heure,
+      ...(c.event_id ? { booked: true } : {}),
       ...(withInitial ? { initial_date: s.initial[k] ? s.initial[k].date : null } : {}),
+      ...(withInitial && c.event_id ? { booked_by: c.booked_by || 'eleve', event_link: c.event_link || null } : {}),
     })),
     ...(s.auto ? { auto: true } : {}),
   }));

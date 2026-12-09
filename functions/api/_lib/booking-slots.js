@@ -90,12 +90,25 @@ function alignUp(t, stepMin, tz) {
   return aligned;
 }
 
-// Pure: Google data in, [{ start, end }] out (ISO with the tz offset).
-export function computeSlots({
-  dispoEvents = [], mainBusy = [], from, to, now,
+// Blocks of `length` every `step` inside the intervals, aligned on the zone.
+function blocksIn(intervals, length, stepMinutes, tz) {
+  const step = stepMinutes * MIN;
+  const out = [];
+  for (const [s, e] of intervals) {
+    for (let t = alignUp(s, stepMinutes, tz); t + length <= e; t += step) out.push(t);
+  }
+  return out.sort((a, b) => a - b);
+}
+
+// Pure: Google data in, { free, taken } out — start times (ms) of 90-min
+// blocks inside "Dispo cours" windows; `taken` = blocks that are not free
+// (shown crossed out, never with a reason). `ignoreEventIds`: the student's
+// own booking when moving it, so it does not block its own neighbourhood.
+export function computeGrid({
+  dispoEvents = [], mainBusy = [], from, to, now, ignoreEventIds = [],
   tz = BOOKING_TZ, slotMinutes = SLOT_MINUTES, stepMinutes = SLOT_STEP_MINUTES, leadHours = LEAD_HOURS,
 }) {
-  const live = dispoEvents.filter((ev) => ev && ev.status !== 'cancelled');
+  const live = dispoEvents.filter((ev) => ev && ev.status !== 'cancelled' && !ignoreEventIds.includes(ev.id));
   const open = mergeIntervals(live.filter(isDispoEvent).map((ev) => toInterval(ev, tz)));
   const busy = mergeIntervals([
     ...live.filter((ev) => !isDispoEvent(ev)).map((ev) => toInterval(ev, tz)),
@@ -114,15 +127,21 @@ export function computeSlots({
   const free = subtractIntervals(clipped, busy);
 
   const length = slotMinutes * MIN;
-  const step = stepMinutes * MIN;
-  const slots = [];
-  for (const [s, e] of free) {
-    for (let t = alignUp(s, stepMinutes, tz); t + length <= e; t += step) {
-      slots.push({ start: toZonedIso(t, tz), end: toZonedIso(t + length, tz), _t: t });
-    }
-  }
-  slots.sort((a, b) => a._t - b._t);
-  return slots.map(({ start, end }) => ({ start, end }));
+  const freeStarts = blocksIn(free, length, stepMinutes, tz);
+  const freeSet = new Set(freeStarts);
+  const taken = blocksIn(clipped, length, stepMinutes, tz).filter((t) => !freeSet.has(t));
+  return { free: freeStarts, taken, length };
+}
+
+function toSlot(t, length, tz) {
+  return { start: toZonedIso(t, tz), end: toZonedIso(t + length, tz) };
+}
+
+// Pure: [{ start, end }] of free slots (ISO with the tz offset).
+export function computeSlots(args) {
+  const tz = args.tz || BOOKING_TZ;
+  const g = computeGrid(args);
+  return g.free.map((t) => toSlot(t, g.length, tz));
 }
 
 // ?from=&to= → { from, to } in ms, or { error }.
@@ -151,12 +170,22 @@ export function parseRange(fromRaw, toRaw, now, tz = BOOKING_TZ) {
 
 // Reads Google and computes the slots. `gcal` is the client from gcal.js
 // (or a fake with the same methods in tests).
-export async function getSlots({ gcal, dispoCalendarId, mainCalendarId, from, to, now, tz = BOOKING_TZ }) {
+export async function getSlots(opts) {
+  const g = await getGrid(opts);
+  return g.slots;
+}
+
+// Free slots + taken ones (start/end only), for the day grid.
+export async function getGrid({ gcal, dispoCalendarId, mainCalendarId, from, to, now, tz = BOOKING_TZ, ignoreEventIds = [] }) {
   const timeMin = new Date(from).toISOString();
   const timeMax = new Date(to).toISOString();
   const [dispoEvents, mainBusy] = await Promise.all([
     gcal.listEvents(dispoCalendarId, { timeMin, timeMax }),
     gcal.freeBusy(mainCalendarId, { timeMin, timeMax }),
   ]);
-  return computeSlots({ dispoEvents, mainBusy, from, to, now, tz });
+  const g = computeGrid({ dispoEvents, mainBusy, from, to, now, tz, ignoreEventIds });
+  return {
+    slots: g.free.map((t) => toSlot(t, g.length, tz)),
+    taken: g.taken.map((t) => toSlot(t, g.length, tz)),
+  };
 }
