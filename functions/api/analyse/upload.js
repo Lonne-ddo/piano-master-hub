@@ -15,7 +15,7 @@
 import { requireAdminPassword, signReplicateToken } from '../_lib/session.js';
 import { loadFolders } from './_folders.js';
 import {
-  MIME_TYPES_ALLOWED, EXTENSION_BY_MIME, MAX_SIZE_BYTES, MAX_DURATION_S,
+  MIME_TYPES_ALLOWED, EXTENSION_BY_MIME, MAX_SIZE_BYTES, MAX_DURATION_S, VIDEO_MIME_TYPES,
   MONTHLY_CAP, REPLICATE_VERSION, DEMUCS_MODEL, COST_EUR_PER_RUN,
   genId, slugify, CORS, jsonResponse, countMonthlyMultitrack,
 } from './_helpers.js';
@@ -62,6 +62,9 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({
       error: 'file_too_large',
       sizeBytes, maxBytes: MAX_SIZE_BYTES,
+      message: VIDEO_MIME_TYPES.includes(mimeType)
+        ? 'Vidéo trop lourde (100 Mo maximum) : exporte en 1080p ou compresse-la.'
+        : 'Fichier trop lourd (100 Mo maximum).',
     }, 413);
   }
 
@@ -122,6 +125,8 @@ export async function onRequestPost({ request, env }) {
     mimeType,
     sizeBytes,
     durationSeconds,
+    // Vidéo : affichable dans le lecteur, masquée pour l'élève par défaut
+    ...(VIDEO_MIME_TYPES.includes(mimeType) ? { hasVideo: true, videoVisible: false } : {}),
     assignedTo: [],
     ...(folderIdRaw ? { folderId: folderIdRaw } : {}),
     uploadedAt: Date.now(),

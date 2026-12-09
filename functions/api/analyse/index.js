@@ -3,7 +3,7 @@
 // Mix type='single' + type='multitrack' (status pending/success/failed).
 
 import { requireAdminPassword } from '../_lib/session.js';
-import { CORS, jsonResponse } from './_helpers.js';
+import { CORS, jsonResponse, isVideoRecord } from './_helpers.js';
 
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS });
@@ -43,6 +43,8 @@ export async function onRequestGet({ request, env }) {
           folderId: v.folderId || null,
           uploadedAt: v.uploadedAt || 0,
           originalFilename: v.originalFilename || '',
+          hasVideo: isVideoRecord(v),
+          videoVisible: v.videoVisible === true,
           // multitrack-only fields (présents seulement si applicable)
           stems: (v.r2KeysStems && typeof v.r2KeysStems === 'object')
             ? Object.keys(v.r2KeysStems)

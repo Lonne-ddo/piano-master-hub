@@ -10,7 +10,7 @@
 //   - 416 Range Not Satisfiable si Range out-of-bounds
 
 import { requireAdminPassword, getSessionFromRequest, verifyReplicateToken } from '../../_lib/session.js';
-import { isValidId, CORS } from '../_helpers.js';
+import { isValidId, CORS, studentCanGetOriginal } from '../_helpers.js';
 
 const STREAM_CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -55,6 +55,8 @@ export async function onRequestGet({ params, request, env }) {
       if (!session?.slug) return errorResponse('unauthorized', 401);
       const assigned = Array.isArray(record.assignedTo) ? record.assignedTo : [];
       if (!assigned.includes(session.slug)) return errorResponse('forbidden', 403);
+      // Vidéo masquée : l'élève écoute les pistes, pas l'original vidéo.
+      if (!studentCanGetOriginal(record)) return errorResponse('video_hidden', 403);
     }
   }
 

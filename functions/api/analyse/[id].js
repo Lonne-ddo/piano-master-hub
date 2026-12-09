@@ -1,9 +1,10 @@
 // ─── /api/analyse/:id ────────────────────────────────────────────
-// PATCH  → rename, réassigner ou classer dans un dossier (folderId | null) (admin only)
+// PATCH  → rename, réassigner, classer dans un dossier (folderId | null) ou
+//          rendre la vidéo visible pour l'élève (videoVisible, vidéos seulement) (admin only)
 // DELETE → supprime KV + R2 (original + stems si multitrack, admin only)
 
 import { requireAdminPassword } from '../_lib/session.js';
-import { isValidId, loadValidSlugs, CORS, jsonResponse } from './_helpers.js';
+import { isValidId, loadValidSlugs, CORS, jsonResponse, isVideoRecord } from './_helpers.js';
 import { loadFolders } from './_folders.js';
 
 export async function onRequestOptions() {
@@ -77,6 +78,14 @@ export async function onRequestPatch({ params, request, env }) {
     }
   }
 
+  // ── videoVisible : la vidéo de l'original est-elle montrée à l'élève ? ──
+  if (body.videoVisible !== undefined) {
+    if (typeof body.videoVisible !== 'boolean') return jsonResponse({ error: 'videoVisible_invalid' }, 400);
+    if (!isVideoRecord(record)) return jsonResponse({ error: 'not_a_video' }, 400);
+    updated.hasVideo = true;
+    updated.videoVisible = body.videoVisible;
+  }
+
   try {
     await env.MASTERHUB_ANALYSE.put(`analyse:${id}`, JSON.stringify(updated));
   } catch (e) {
@@ -89,6 +98,8 @@ export async function onRequestPatch({ params, request, env }) {
     title: updated.title,
     assignedTo: updated.assignedTo,
     folderId: updated.folderId || null,
+    hasVideo: isVideoRecord(updated),
+    videoVisible: updated.videoVisible === true,
   });
 }
 

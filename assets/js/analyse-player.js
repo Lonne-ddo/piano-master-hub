@@ -36,6 +36,9 @@
 
   const PEAK_RESOLUTION = 2000;
   const DRIFT_TOLERANCE_S = 0.03; // 30 ms
+  // Vidéo muette (original téléversé en vidéo) : suit l'horloge audio,
+  // recalée si l'écart dépasse 0,3 s.
+  const VIDEO_DRIFT_S = 0.3;
   const STEM_KEYS = ['vocals', 'drums', 'bass', 'piano', 'guitar', 'other'];
 
   function fmtTime(s) {
@@ -121,6 +124,12 @@
     this.soloedStem = null;
     this.unavailableStems = new Set(); // tracks qui ont échoué à charger
 
+    // ── Vidéo (optionnelle) : { url, hiddenForStudent } ──
+    // <video> muet affiché au-dessus du lecteur ; le son reste celui des pistes.
+    this.videoOpt = (opts.video && opts.video.url) ? opts.video : null;
+    this.videoEl = null;
+    this.videoState = 'normal'; // normal | large | collapsed
+
     // ── Mode single uniquement : EQ 3 bandes + presets ──
     this.eqFilters = { bass: null, mid: null, treble: null };
     this.eqGains = { bass: 0, mid: 0, treble: 0 }; // dB
@@ -195,6 +204,14 @@
     if (this._preloadTimeoutId) {
       clearTimeout(this._preloadTimeoutId);
       this._preloadTimeoutId = null;
+    }
+    if (this.videoEl) {
+      try {
+        this.videoEl.pause();
+        this.videoEl.removeAttribute('src');
+        this.videoEl.load();
+      } catch (e) {}
+      this.videoEl = null;
     }
     Object.values(this.audioEls).forEach(function (a) {
       try {
@@ -340,6 +357,7 @@
     transport.appendChild(masterVolGroup);
 
     root.appendChild(header);
+    if (this.videoOpt) root.appendChild(this._buildVideo());
     root.appendChild(tracksWrap);
     root.appendChild(transport);
 
@@ -832,10 +850,12 @@
         // Continue la chaîne, les autres pistes peuvent démarrer
       }
     }
+    this._syncVideo(this._currentTime());
   };
 
   AnalysePlayer.prototype._pauseAll = function () {
     Object.values(this.audioEls).forEach(function (a) { try { a.pause(); } catch (e) {} });
+    if (this.videoEl) { try { this.videoEl.pause(); } catch (e) {} }
     this.isPlaying = false;
     this.playBtn.innerHTML = '▶';
     if (this.rafId != null) cancelAnimationFrame(this.rafId);
@@ -848,6 +868,7 @@
     Object.values(this.audioEls).forEach(function (a) {
       try { a.currentTime = t; } catch (e) {}
     });
+    if (this.videoEl) { try { this.videoEl.currentTime = t; } catch (e) {} }
     this._renderTime();
     this._renderPlayhead();
   };
@@ -880,6 +901,106 @@
         try { other.currentTime = masterTime; } catch (e) {}
       }
     }
+    this._syncVideo(masterTime);
+  };
+
+  // ─── Vidéo synchronisée (muette, suit l'horloge audio) ───────
+  AnalysePlayer.prototype._syncVideo = function (masterTime) {
+    const v = this.videoEl;
+    if (!v || this.videoState === 'collapsed') return;
+    if (v.readyState < 1) return; // métadonnées pas encore là
+    if (Math.abs(v.currentTime - masterTime) > VIDEO_DRIFT_S) {
+      try { v.currentTime = masterTime; } catch (e) {}
+    }
+    if (Math.abs(v.playbackRate - this.speed) > 0.001) {
+      try { v.playbackRate = this.speed; } catch (e) {}
+    }
+    if (this.isPlaying && v.paused && !v.ended) {
+      const p = v.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+  };
+
+  AnalysePlayer.prototype._buildVideo = function () {
+    const self = this;
+    const wrap = document.createElement('div');
+    wrap.className = 'mtp-video';
+    wrap.setAttribute('data-state', this.videoState);
+
+    const frame = document.createElement('div');
+    frame.className = 'mtp-video-frame';
+    const video = document.createElement('video');
+    video.className = 'mtp-video-el';
+    // Muet + inline : lecture auto autorisée (iOS) et son = pistes audio
+    video.muted = true;
+    video.defaultMuted = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.setAttribute('disablepictureinpicture', '');
+    video.preload = 'metadata';
+    video.src = this.videoOpt.url;
+    video.addEventListener('loadedmetadata', function () {
+      try { video.currentTime = self._currentTime(); } catch (e) {}
+    });
+    frame.appendChild(video);
+
+    const bar = document.createElement('div');
+    bar.className = 'mtp-video-bar';
+    const label = document.createElement('span');
+    label.className = 'mtp-video-label';
+    label.textContent = 'Vidéo';
+    bar.appendChild(label);
+    if (this.videoOpt.hiddenForStudent) {
+      const note = document.createElement('span');
+      note.className = 'mtp-video-note';
+      note.textContent = 'masquée pour l’élève';
+      bar.appendChild(note);
+    }
+    const sizeBtn = document.createElement('button');
+    sizeBtn.type = 'button';
+    sizeBtn.className = 'mtp-video-btn';
+    const foldBtn = document.createElement('button');
+    foldBtn.type = 'button';
+    foldBtn.className = 'mtp-video-btn';
+    function refresh() {
+      wrap.setAttribute('data-state', self.videoState);
+      foldBtn.textContent = self.videoState === 'collapsed' ? 'Afficher' : 'Replier';
+      foldBtn.setAttribute('aria-expanded', self.videoState === 'collapsed' ? 'false' : 'true');
+      sizeBtn.textContent = self.videoState === 'large' ? 'Réduire' : 'Agrandir';
+      sizeBtn.hidden = self.videoState === 'collapsed';
+    }
+    foldBtn.addEventListener('click', function () {
+      if (self.videoState === 'collapsed') {
+        self.videoState = 'normal';
+        self._syncVideo(self._currentTime());
+      } else {
+        self.videoState = 'collapsed';
+        try { video.pause(); } catch (e) {}
+      }
+      refresh();
+    });
+    sizeBtn.addEventListener('click', function () {
+      self.videoState = self.videoState === 'large' ? 'normal' : 'large';
+      refresh();
+    });
+    bar.appendChild(sizeBtn);
+    bar.appendChild(foldBtn);
+    refresh();
+
+    wrap.appendChild(frame);
+    wrap.appendChild(bar);
+    this.videoEl = video;
+    // Recalage aussi sur l'horloge audio (timeupdate ~4/s) : la boucle
+    // d'affichage peut être ralentie (économie d'énergie, onglet en fond).
+    const masterId = Object.keys(this.audioEls)[0];
+    const master = masterId ? this.audioEls[masterId] : null;
+    if (master) {
+      master.addEventListener('timeupdate', function () {
+        if (self.isPlaying && !self._destroyed) self._syncVideo(master.currentTime);
+      });
+    }
+    return wrap;
   };
 
   AnalysePlayer.prototype._currentTime = function () {
@@ -955,6 +1076,7 @@
       setPreservesPitch(a, true);
       try { a.playbackRate = value; } catch (e) {}
     });
+    if (this.videoEl) { try { this.videoEl.playbackRate = value; } catch (e) {} }
     this.speedBtns.forEach(function (btn) {
       const v = Number(btn.getAttribute('data-speed'));
       btn.classList.toggle('active', v === value);
