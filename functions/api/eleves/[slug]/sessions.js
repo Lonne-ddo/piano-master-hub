@@ -6,6 +6,11 @@
 //   { action: 'set', session, cours, date?, heure? } → modification manuelle
 //   { action: 'reset', session }                   → dates de départ
 //   { action: 'delete', session }                  → dernière session, sans séance publiée
+//   { action: 'sync_calendar', session?, cours? }  → réessaie de déplacer les
+//       événements Google restés en attente (« Agenda non mis à jour »)
+// Un cours réservé (event_id) dont la date ou l'heure change : son événement
+// Google est déplacé (même id). Échec Google → nouvelle date gardée,
+// cours marqué cal_sync: 'pending'. Réponse : + calendar: { synced, failed }.
 // Après chaque action : rattachement des séances, stats et numéros recalculés
 // (_lib/save-seance.js → commitHistory). Logique : _lib/sessions.js.
 // Réponse : { ok, sessions, data, seances } ou { error }.
@@ -13,6 +18,9 @@
 import { requireAdminPassword } from '../../_lib/session.js';
 import { readSeances, commitHistory, SLUG_RE } from '../../_lib/save-seance.js';
 import { applySessionAction, effectiveSessions, publicSessions } from '../../_lib/sessions.js';
+import { syncSessions, syncMovedEvents, applySyncFlags, pendingBookings } from '../../_lib/booking-sync.js';
+import { createGcalClient } from '../../_lib/gcal.js';
+import { bookingConfig } from '../../_lib/booking-runtime.js';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -50,10 +58,28 @@ export async function onRequestPost({ params, request, env }) {
   }
   if (!record) return jsonResponse({ error: 'Élève introuvable' }, 404);
 
-  const res = applySessionAction(record, history, body);
-  if (!res.ok) return jsonResponse({ error: res.error }, res.status);
+  const config = bookingConfig(env);
+  const gcal = config ? createGcalClient(env) : null;
+  const before = effectiveSessions(record, history);
+  let sessions;
+  let calendar = { synced: 0, failed: 0 };
 
-  const next = { ...record, sessions: res.sessions };
+  if (body && body.action === 'sync_calendar') {
+    const only = body.session !== undefined ? { session: Number(body.session), cours: Number(body.cours) } : null;
+    const pending = pendingBookings(before, only);
+    if (!pending.length) return jsonResponse({ error: 'Rien à resynchroniser' }, 404);
+    const results = await syncMovedEvents({ moved: pending, gcal, calendarId: config && config.dispoId });
+    sessions = applySyncFlags(before, results);
+    calendar = { synced: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length };
+  } else {
+    const res = applySessionAction(record, history, body);
+    if (!res.ok) return jsonResponse({ error: res.error }, res.status);
+    const sync = await syncSessions({ before, after: res.sessions, gcal, calendarId: config && config.dispoId });
+    sessions = sync.sessions;
+    calendar = { synced: sync.synced, failed: sync.failed };
+  }
+
+  const next = { ...record, sessions };
   const saved = await commitHistory(env, slug, next, history);
   if (!saved.ok) return jsonResponse({ error: saved.error, detail: saved.detail }, saved.status);
 
@@ -62,5 +88,6 @@ export async function onRequestPost({ params, request, env }) {
     sessions: publicSessions(effectiveSessions(saved.data, saved.seances), { withInitial: true }),
     data: saved.data,
     seances: saved.seances,
+    calendar,
   });
 }

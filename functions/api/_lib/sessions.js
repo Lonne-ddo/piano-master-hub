@@ -65,6 +65,7 @@ function cleanBooking(c) {
   if (c.booked_by === 'eleve' || c.booked_by === 'admin') out.booked_by = c.booked_by;
   if (typeof c.booked_at === 'string' && c.booked_at.length <= 40) out.booked_at = c.booked_at;
   if (Number.isInteger(c.ics_seq) && c.ics_seq >= 0 && c.ics_seq < 1000) out.ics_seq = c.ics_seq;
+  if (c.cal_sync === 'pending') out.cal_sync = 'pending';
   return out;
 }
 
@@ -314,6 +315,7 @@ export function publicSessions(sessions, { withInitial = false } = {}) {
       ...(c.event_id ? { booked: true } : {}),
       ...(withInitial ? { initial_date: s.initial[k] ? s.initial[k].date : null } : {}),
       ...(withInitial && c.event_id ? { booked_by: c.booked_by || 'eleve', event_link: c.event_link || null } : {}),
+      ...(withInitial && c.event_id && c.cal_sync === 'pending' ? { cal_sync: 'pending' } : {}),
     })),
     ...(s.auto ? { auto: true } : {}),
   }));

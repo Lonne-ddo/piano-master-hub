@@ -1074,8 +1074,9 @@
     .ss-status.next { color: var(--ss-gold); }
     .ss-status.shifted { color: var(--ss-violet-pale); }
     .ss-status small { display: block; font-weight: 500; color: var(--ss-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ss-status .ss-booked { color: var(--ss-gold); }
+    .ss-status .ss-booked { color: var(--ss-gold); white-space: normal; }
     .ss-status .ss-booked a { color: inherit; text-decoration: underline; }
+    .ss-status .ss-sync-fail { color: var(--ss-danger); white-space: normal; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
     .ss-shift { justify-self: end; min-height: 40px; }
     .ss-help { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ss-text-3); }
     .ss-auto { font-size: 12px; color: var(--ss-violet-pale); }
@@ -2073,13 +2074,22 @@ function coursStatus(studentId, sess, c, nextKey) {
 }
 
 // Lesson booked from the student space: who booked + link to the Google event.
-function bookedBadge(c) {
+// cal_sync 'pending': the date changed here but Google refused the move.
+function bookedBadge(c, sid, sessionN) {
   if (!c.booked_by) return '';
+  const pending = c.cal_sync === 'pending'
+    ? `<small class="ss-sync-fail">Agenda non mis à jour <button type="button" class="ss-btn small" onclick="retryCalendarSync('${sid}', ${sessionN}, ${c.n})">Réessayer</button></small>`
+    : '';
   const who = c.booked_by === 'admin' ? 'Réservé par toi' : 'Réservé par l’élève';
   const link = c.event_link && /^https:\/\//.test(c.event_link)
     ? ` · <a href="${escapeHtml(c.event_link)}" target="_blank" rel="noopener">voir l’événement</a>` : '';
-  return `<small class="ss-booked">${who}${link}</small>`;
+  return `<small class="ss-booked">${who}${link}</small>${pending}`;
 }
+
+async function retryCalendarSync(studentId, sessionN, coursN) {
+  await sessionAction(studentId, { action: 'sync_calendar', session: sessionN, cours: coursN }, 'Agenda mis à jour ✓');
+}
+window.retryCalendarSync = retryCalendarSync;
 
 function sessionTabLabel(studentId, sess) {
   const published = sess.cours.filter(c => seanceForCours(studentId, sess.n, c.n)).length;
@@ -2137,7 +2147,7 @@ function renderSessionsCard(studentId) {
       return `<div class="ss-row${hl ? ' is-hl' : ''}">
         <span class="ss-row-n">Cours ${c.n}</span>
         ${dateCell}
-        <span class="ss-status ${st.cls}">${escapeHtml(st.label)}${st.sub ? `<small>${escapeHtml(st.sub)}</small>` : ''}${bookedBadge(c)}</span>
+        <span class="ss-status ${st.cls}">${escapeHtml(st.label)}${st.sub ? `<small>${escapeHtml(st.sub)}</small>` : ''}${bookedBadge(c, sid, sess.n)}</span>
         <button type="button" class="ss-btn small ss-shift" onclick="shiftCours('${sid}', ${sess.n}, ${c.n})"${!c.date || st.cls === 'published' ? ' disabled' : ''}>Décaler d'une semaine</button>
       </div>`;
     }).join('');
@@ -2221,7 +2231,10 @@ async function sessionAction(studentId, body, okMsg) {
     const payload = await res.json().catch(() => ({}));
     if (!res.ok || !payload.ok) throw new Error(payload.error || `HTTP ${res.status}`);
     applySeancesPayload(studentId, payload);
-    showToast(okMsg || 'Sessions mises à jour ✓');
+    const failed = payload.calendar && payload.calendar.failed;
+    showToast(failed
+      ? `Date enregistrée · Agenda non mis à jour (${failed} cours) : clique « Réessayer »`
+      : (okMsg || 'Sessions mises à jour ✓'));
     return true;
   } catch (e) {
     showToast('Erreur : ' + (e.message || 'réessaie'));

@@ -18,6 +18,7 @@ import {
 } from './sessions.js';
 import { getGrid, SLOT_MINUTES, LEAD_HOURS } from './booking-slots.js';
 import { BOOKING_TZ, zonedParts, zonedToUtc, toZonedIso, zonedDate } from './tz.js';
+import { syncSessions } from './booking-sync.js';
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -279,11 +280,25 @@ export async function bookLesson(opts) {
       ics_seq: seq,
     };
     let updated;
+    let moved = { synced: 0, failed: 0 };
     if (target.kind === 'cours') {
-      const sessions = plan.sessions.map((s) => s.n !== target.session ? s : {
+      let sessions = plan.sessions.map((s) => s.n !== target.session ? s : {
         ...s,
-        cours: s.cours.map((c) => c.n !== target.cours ? c : { ...c, ...booking }),
+        cours: s.cours.map((c) => {
+          if (c.n !== target.cours) return c;
+          const next = { ...c, ...booking };
+          delete next.cal_sync; // just written to Google
+          return next;
+        }),
       });
+      // Following lessons shifted by this booking: move their events too.
+      if (plan.shiftWeeks > 0) {
+        moved = await syncSessions({
+          before: effectiveSessions(record, history), after: sessions,
+          gcal, calendarId: config.dispoId, skip: { session: target.session, cours: target.cours }, tz,
+        });
+        sessions = moved.sessions;
+      }
       updated = { ...record, sessions };
     } else {
       updated = { ...record };
@@ -307,7 +322,7 @@ export async function bookLesson(opts) {
         });
       } catch (e) { mail = { ok: false }; }
     }
-    return { ok: true, ...summary, event_id: event.id, mail: !!(mail && mail.ok) };
+    return { ok: true, ...summary, event_id: event.id, mail: !!(mail && mail.ok), calendar_failed: moved.failed };
   } finally {
     if (lock) { try { await lock.release(lockKey); } catch (e) { /* expires anyway */ } }
   }
