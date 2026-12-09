@@ -5,7 +5,8 @@
 // Response: { ok, timeZone, slots: [{ start, end }], taken: [{ start, end }] },
 // ISO with offset (America/Toronto). `taken` = blocks inside opening hours
 // that are not free, shown crossed out. Never any title, place or description.
-// Secrets: GOOGLE_SA_JSON, GCAL_DISPO_ID, GCAL_MAIN_ID.
+// Secrets: GOOGLE_SA_JSON, GCAL_DISPO_ID, GCAL_MAIN_ID, optional GCAL_AVAIL_ID
+// (dedicated calendar of opening windows, see _lib/booking-slots.js).
 
 import { requireAnySessionOrAdmin } from '../_lib/session.js';
 import { createGcalClient } from '../_lib/gcal.js';
@@ -50,6 +51,7 @@ export async function onRequestGet({ request, env }) {
       gcal: createGcalClient(env),
       dispoCalendarId: env.GCAL_DISPO_ID,
       mainCalendarId: env.GCAL_MAIN_ID,
+      availCalendarId: env.GCAL_AVAIL_ID || null,
       from: range.from,
       to: range.to,
       now,
