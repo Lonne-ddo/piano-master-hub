@@ -4,6 +4,7 @@
 /AUDIT-2026-04-30.md     /    302
 /*.md                    /    302
 /tools/*                 /    302
+/tests/*                 /    302
 # Espace élève : /?eleve=<slug>. Les anciens liens /<slug> (ex. /tara)
 # passent par le catch-all ci-dessous : l'accueil sert la connexion puis
 # redirige vers /?eleve=<slug> de l'élève connecté.
