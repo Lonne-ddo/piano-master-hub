@@ -46,8 +46,8 @@ export async function onRequestGet({ params, request, env }) {
 
   if (!data) {
     return jsonResponse({
-      slug, stats: null, derniere_seance: null, doc_url: null,
-      links: { drive: null, telegram: null },
+      slug, stats: null, derniere_seance: null,
+      links: { telegram: null },
     });
   }
 
@@ -80,9 +80,6 @@ export async function onRequestGet({ params, request, env }) {
     // PAS d'observations (privé coach)
   } : null;
 
-  const doc_url = data.doc_url
-    || (data.doc_id ? `https://docs.google.com/document/d/${data.doc_id}/edit` : null);
-
   // Liens canaux personnels exposés à l'élève (whitelist stricte des URLs).
   // Pas de handle ni autre meta privée. Validation https:// pour éviter
   // les javascript: et data: URI dans le HTML rendu côté client.
@@ -91,9 +88,9 @@ export async function onRequestGet({ params, request, env }) {
     return /^https?:\/\//i.test(u) ? u : null;
   }
   const links = {
-    drive: safeUrl(data.canaux?.drive?.url),
     telegram: safeUrl(data.canaux?.telegram?.url),
   };
 
-  return jsonResponse({ slug, stats, derniere_seance, doc_url, links });
+  // Pas de Google Doc ni de Drive côté élève.
+  return jsonResponse({ slug, stats, derniere_seance, links });
 }

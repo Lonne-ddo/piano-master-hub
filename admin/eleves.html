@@ -1338,7 +1338,6 @@ function showLoader(nom) {
     <div class="loader">
       <div class="spinner"></div>
       <p>Chargement du profil de ${escapeHtml(nom)}…</p>
-      <p class="sub">Lecture du Google Doc + parsing Gemini</p>
     </div>
   `;
 }
@@ -1393,7 +1392,6 @@ function renderProfile(s) {
       resume: Array.isArray(last?.contenu) ? last.contenu : [],
     };
   }
-  const docUrl = s.doc_url || '';
 
   // À préparer
   const theorieInProgress = theorie.filter(t => t.statut === 'in-progress');
@@ -1498,7 +1496,6 @@ function renderProfile(s) {
         ${!ds || (!ds.devoirs?.length && !ds.resume?.length && !ds.titre)
           ? '<p class="empty-note">Pas encore de séance publiée — clique sur 📝 Publier une séance.</p>'
           : ''}
-        ${docUrl ? `<a href="${escapeHtml(docUrl)}" target="_blank" rel="noopener" class="ds-doc-btn">📄 Voir le doc complet ↗</a>` : ''}
       </div>
 
       <!-- ══ CARD 2 : À PRÉPARER ═══════════════════════════════ -->
@@ -1602,25 +1599,6 @@ function renderProfile(s) {
             ` : `
               <button type="button" class="link-add" onclick="editChannel('${s.id}','drive')">
                 <span style="font-size:14px;">📁</span> + Ajouter un Drive
-              </button>
-            `}
-          </div>
-          <!-- Google Doc (éditable) -->
-          <div data-row="doc">
-            ${s.doc_url || s.doc_id ? `
-              <div class="link-item editable" data-channel="doc">
-                <div class="link-icon dr">📄</div>
-                <div class="link-info">
-                  <a href="${escapeHtml(s.doc_url || ('https://docs.google.com/document/d/' + s.doc_id + '/edit'))}" target="_blank" rel="noopener" class="link-link">
-                    <div class="link-name">Google Doc élève</div>
-                    <div class="link-sub">Séances · Notes</div>
-                  </a>
-                </div>
-                <button type="button" class="link-edit-btn" onclick="editChannel('${s.id}','doc')" title="Éditer le lien">✏️</button>
-              </div>
-            ` : `
-              <button type="button" class="link-add" onclick="editChannel('${s.id}','doc')">
-                <span style="font-size:14px;">📄</span> + Ajouter un Google Doc
               </button>
             `}
           </div>
