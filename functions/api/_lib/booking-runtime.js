@@ -8,7 +8,7 @@ export function bookingMode(env) {
 
 export function bookingConfig(env) {
   if (!env.GOOGLE_SA_JSON || !env.GCAL_DISPO_ID || !env.GCAL_MAIN_ID) return null;
-  return { dispoId: env.GCAL_DISPO_ID, mainId: env.GCAL_MAIN_ID };
+  return { dispoId: env.GCAL_DISPO_ID, mainId: env.GCAL_MAIN_ID, availId: env.GCAL_AVAIL_ID || null };
 }
 
 export function kvStore(env, slug) {

@@ -218,7 +218,7 @@ export async function bookLesson(opts) {
 
   // The slot must be free right now (own event ignored when moving).
   const grid = await getGrid({
-    gcal, dispoCalendarId: config.dispoId, mainCalendarId: config.mainId,
+    gcal, dispoCalendarId: config.dispoId, mainCalendarId: config.mainId, availCalendarId: config.availId || null,
     from: startMs, to: startMs + LESSON_MS, now, tz,
     ignoreEventIds: moving ? [existing.event_id] : [],
   });

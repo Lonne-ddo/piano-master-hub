@@ -1,7 +1,11 @@
 // ─── Booking slots: pure computation + Google reads ──────────────
-// Free slots = "Dispo cours" events of GCAL_DISPO_ID
+// Free slots = opening windows ("Dispo cours" events)
 //            − busy times of GCAL_MAIN_ID (freeBusy only)
 //            − every other event of GCAL_DISPO_ID (booked lessons, blocks)
+// Opening windows come from GCAL_AVAIL_ID when it is set: only its events
+// titled "Dispo cours" count, its other events neither open nor block, and
+// old "Dispo cours" events left in GCAL_DISPO_ID are ignored (transition).
+// Without GCAL_AVAIL_ID: windows are the "Dispo cours" of GCAL_DISPO_ID.
 // cut into 90-minute blocks starting on the hour or half-hour (every 30 min),
 // at least 24 h after now. Only { start, end } ever leaves this module:
 // no title, place or description of any event.
@@ -104,12 +108,16 @@ function blocksIn(intervals, length, stepMinutes, tz) {
 // blocks inside "Dispo cours" windows; `taken` = blocks that are not free
 // (shown crossed out, never with a reason). `ignoreEventIds`: the student's
 // own booking when moving it, so it does not block its own neighbourhood.
+// `availEvents`: events of the dedicated windows calendar (GCAL_AVAIL_ID);
+// undefined/null = no such calendar, windows read from `dispoEvents`.
 export function computeGrid({
-  dispoEvents = [], mainBusy = [], from, to, now, ignoreEventIds = [],
+  dispoEvents = [], availEvents = null, mainBusy = [], from, to, now, ignoreEventIds = [],
   tz = BOOKING_TZ, slotMinutes = SLOT_MINUTES, stepMinutes = SLOT_STEP_MINUTES, leadHours = LEAD_HOURS,
 }) {
-  const live = dispoEvents.filter((ev) => ev && ev.status !== 'cancelled' && !ignoreEventIds.includes(ev.id));
-  const open = mergeIntervals(live.filter(isDispoEvent).map((ev) => toInterval(ev, tz)));
+  const alive = (ev) => ev && ev.status !== 'cancelled';
+  const live = dispoEvents.filter((ev) => alive(ev) && !ignoreEventIds.includes(ev.id));
+  const windows = Array.isArray(availEvents) ? availEvents.filter(alive) : live;
+  const open = mergeIntervals(windows.filter(isDispoEvent).map((ev) => toInterval(ev, tz)));
   const busy = mergeIntervals([
     ...live.filter((ev) => !isDispoEvent(ev)).map((ev) => toInterval(ev, tz)),
     ...mainBusy.map((b) => {
@@ -176,14 +184,17 @@ export async function getSlots(opts) {
 }
 
 // Free slots + taken ones (start/end only), for the day grid.
-export async function getGrid({ gcal, dispoCalendarId, mainCalendarId, from, to, now, tz = BOOKING_TZ, ignoreEventIds = [] }) {
+export async function getGrid({
+  gcal, dispoCalendarId, mainCalendarId, availCalendarId = null, from, to, now, tz = BOOKING_TZ, ignoreEventIds = [],
+}) {
   const timeMin = new Date(from).toISOString();
   const timeMax = new Date(to).toISOString();
-  const [dispoEvents, mainBusy] = await Promise.all([
+  const [dispoEvents, mainBusy, availEvents] = await Promise.all([
     gcal.listEvents(dispoCalendarId, { timeMin, timeMax }),
     gcal.freeBusy(mainCalendarId, { timeMin, timeMax }),
+    availCalendarId ? gcal.listEvents(availCalendarId, { timeMin, timeMax }) : Promise.resolve(null),
   ]);
-  const g = computeGrid({ dispoEvents, mainBusy, from, to, now, tz, ignoreEventIds });
+  const g = computeGrid({ dispoEvents, availEvents, mainBusy, from, to, now, tz, ignoreEventIds });
   return {
     slots: g.free.map((t) => toSlot(t, g.length, tz)),
     taken: g.taken.map((t) => toSlot(t, g.length, tz)),
