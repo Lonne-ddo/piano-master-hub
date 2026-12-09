@@ -629,6 +629,20 @@
             --d-r-xl: 16px;
             --d-r-2xl: 18px;
             --d-tap: 44px;
+            /* Réservation (maquette « Réservation A / B ») */
+            --d-habit-bg: #221C12;
+            --d-habit-border: #4A3A1A;
+            --d-habit-sub: #C8B89A;
+            --d-cell: #1C1A28;
+            --d-cell-border: #34304A;
+            --d-taken: #4A4760;
+            --d-taken-border: #23212F;
+            --d-full: #5A5770;
+            --d-ok: #2E7D5B;
+            --d-warn: #F0C987;
+            --d-err: #FF8FA3;
+            --d-shadow-sheet: 0 -12px 30px rgba(0, 0, 0, .45);
+            --d-scrim: rgba(8, 8, 14, .55);
         }
         body.is-dash { background: var(--d-bg); color: var(--d-text); }
         body.is-dash #bg-canvas,
@@ -650,6 +664,121 @@
             display: flex; align-items: center; justify-content: space-between; gap: 12px;
         }
         .dash-next.is-loading { background: var(--d-surface); flex-direction: column; align-items: stretch; }
+        /* ── Écran de réservation ── */
+        body.bk-open { overflow: hidden; }
+        .bk-screen {
+            position: fixed; inset: 0; z-index: 900; background: var(--d-bg); color: var(--d-text);
+            font-family: var(--d-sans); display: flex; flex-direction: column; overflow: hidden;
+        }
+        .bk-inner { flex: 1; display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 560px; margin: 0 auto; }
+        .bk-head { padding: calc(14px + env(safe-area-inset-top)) 18px 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+        .bk-back {
+            min-height: var(--d-tap); margin-left: -8px; padding: 0 8px; border: 0; background: transparent;
+            color: var(--d-violet-pale); font: 600 14px var(--d-sans); cursor: pointer; border-radius: var(--d-r-md);
+        }
+        .bk-lbl { font-family: var(--d-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--d-text-3); }
+        .bk-lbl--gold { color: var(--d-gold); }
+        .bk-lbl--pad { padding-top: 4px; }
+        .bk-title { margin: 0; font-family: var(--d-serif); font-size: 30px; line-height: 1.05; font-weight: 700; }
+        .bk-current { font-size: 13px; color: var(--d-text-3); }
+        .bk-body {
+            flex: 1; overflow-y: auto; padding: 8px 18px calc(220px + env(safe-area-inset-bottom));
+            display: flex; flex-direction: column; gap: 14px; scrollbar-width: none;
+        }
+        .bk-body::-webkit-scrollbar { width: 0; height: 0; }
+        .bk-body--b { padding-top: 14px; gap: 12px; }
+        .bk-msg { margin: 0; font-size: 15px; line-height: 1.5; color: var(--d-text-2); }
+        .bk-skel { height: 56px; border-radius: var(--d-r-xl); background: var(--d-surface); }
+        .bk-skel.short { width: 60%; }
+        .bk-habit {
+            border-radius: var(--d-r-2xl); padding: 16px; background: var(--d-habit-bg); border: 1px solid var(--d-habit-border);
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .bk-habit-when { font-family: var(--d-serif); font-size: 26px; font-weight: 700; line-height: 1.1; }
+        .bk-habit-sub { font-size: 13px; color: var(--d-habit-sub); }
+        .bk-dst { font-size: 13px; font-weight: 600; color: var(--d-warn); }
+        .bk-warn { font-size: 13px; font-weight: 600; color: var(--d-gold); }
+        .bk-err { font-size: 13px; font-weight: 600; color: var(--d-err); }
+        .bk-gold {
+            min-height: 48px; border-radius: var(--d-r-md); border: 0; background: var(--d-gold); color: var(--d-gold-ink);
+            font: 700 15px var(--d-sans); cursor: pointer; padding: 0 16px;
+        }
+        .bk-gold:disabled { opacity: .55; cursor: default; }
+        .bk-gold--grow { flex: 1; }
+        .bk-list { display: flex; flex-direction: column; border-radius: var(--d-r-xl); background: var(--d-surface-2); border: 1px solid var(--d-border-2); overflow: hidden; }
+        .bk-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 16px;
+            border: 0; border-top: 1px solid var(--d-border-2); background: transparent; color: var(--d-text);
+            font-family: var(--d-sans); cursor: pointer; text-align: left;
+        }
+        .bk-row:first-child { border-top-color: transparent; }
+        .bk-row.is-on { background: var(--d-chip); }
+        .bk-row-day { font-size: 15px; font-weight: 600; display: flex; flex-direction: column; gap: 2px; }
+        .bk-row-day small { font-size: 12px; font-weight: 500; color: var(--d-text-3); }
+        .bk-row-t { font-family: var(--d-mono); font-size: 14px; color: var(--d-violet-pale); white-space: nowrap; }
+        .bk-row.is-on .bk-row-t { color: var(--d-gold); }
+        .bk-ghost {
+            min-height: 46px; border-radius: var(--d-r-md); border: 1px dashed var(--d-taken); background: transparent;
+            color: var(--d-violet-pale); font: 600 14px var(--d-sans); cursor: pointer;
+        }
+        .bk-ghost--solid { border-style: solid; border-color: var(--d-track); color: var(--d-text-2); min-height: var(--d-tap); }
+        .bk-foot { font-size: 12px; color: var(--d-text-3); text-align: center; line-height: 1.5; }
+        .bk-strip-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 18px 0; }
+        .bk-month { font-size: 15px; font-weight: 700; }
+        .bk-zone { font-size: 12px; color: var(--d-text-3); }
+        .bk-strip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 18px 4px; scrollbar-width: none; flex: none; }
+        .bk-strip::-webkit-scrollbar { width: 0; height: 0; }
+        .bk-day {
+            flex: none; width: 58px; height: 78px; border-radius: var(--d-r-xl); border: 1px solid var(--d-border);
+            background: var(--d-surface); color: var(--d-text); font-family: var(--d-sans); cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+        }
+        .bk-day.is-full { color: var(--d-full); }
+        .bk-day[aria-pressed="true"] { background: var(--d-violet); border-color: var(--d-violet); color: var(--d-white); }
+        .bk-day-dow { font-size: 12px; font-weight: 500; opacity: .8; }
+        .bk-day-n { font-size: 20px; font-weight: 700; }
+        .bk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--d-gold); }
+        .bk-day[aria-pressed="true"] .bk-dot { background: var(--d-white); }
+        .bk-full { font-size: 9px; font-family: var(--d-mono); text-transform: uppercase; letter-spacing: .04em; }
+        .bk-day-head { display: flex; align-items: baseline; justify-content: space-between; }
+        .bk-day-long { font-size: 16px; font-weight: 700; }
+        .bk-day-cnt { font-size: 12px; color: var(--d-text-3); }
+        .bk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .bk-cell {
+            min-height: 46px; border-radius: var(--d-r-md); border: 1px solid var(--d-cell-border); background: var(--d-cell);
+            color: var(--d-text); font: 500 14px var(--d-mono); cursor: pointer;
+        }
+        .bk-cell.is-on { background: var(--d-gold); border-color: var(--d-gold); color: var(--d-gold-ink); }
+        .bk-cell.is-taken { background: transparent; border-color: var(--d-taken-border); color: var(--d-taken); text-decoration: line-through; cursor: default; }
+        .bk-next {
+            align-self: flex-start; min-height: var(--d-tap); padding: 0 14px; border-radius: 10px; border: 1px solid var(--d-track);
+            background: var(--d-surface); color: var(--d-text); font: 600 13px var(--d-sans); cursor: pointer;
+        }
+        .bk-scrim { position: absolute; inset: 0; background: var(--d-scrim); }
+        .bk-sheet {
+            position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; box-sizing: border-box;
+            background: var(--d-surface); border-top: 1px solid var(--d-border); border-radius: 22px 22px 0 0;
+            padding: 16px 18px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px;
+            box-shadow: var(--d-shadow-sheet); animation: bk-up .25s ease both;
+        }
+        .bk-sheet-when { font-family: var(--d-serif); font-size: 26px; font-weight: 700; line-height: 1.1; }
+        .bk-sub { font-size: 13px; color: var(--d-text-3); }
+        .bk-sub--lh { line-height: 1.5; }
+        .bk-actions { display: flex; gap: 10px; padding-top: 4px; }
+        .bk-cancel {
+            min-height: 48px; padding: 0 16px; border-radius: var(--d-r-md); border: 1px solid var(--d-track);
+            background: transparent; color: var(--d-text-2); font: 600 14px var(--d-sans); cursor: pointer;
+        }
+        .bk-done { display: flex; align-items: center; gap: 12px; }
+        .bk-check {
+            width: 40px; height: 40px; border-radius: 50%; background: var(--d-ok); color: var(--d-white);
+            display: grid; place-items: center; font-size: 20px; font-weight: 700; animation: bk-pop .3s ease both; flex: none;
+        }
+        .bk-done-text { display: flex; flex-direction: column; gap: 2px; }
+        .bk-done-title { font-size: 17px; font-weight: 700; }
+        @keyframes bk-up { from { transform: translateY(100%); } to { transform: none; } }
+        @keyframes bk-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        @media (prefers-reduced-motion: reduce) { .bk-sheet, .bk-check { animation: none; } }
         .dash-next-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .dash-next-date { font-family: var(--d-serif); font-size: 24px; font-weight: 700; line-height: 1.1; }
         .dash-next-sub { font-size: 13px; color: var(--d-gold-ink-2); }
@@ -761,6 +890,8 @@
     </div>
 
     <script src="/assets/js/cours-core.js"></script>
+    <script src="/assets/js/booking-core.js"></script>
+    <script src="/assets/js/booking-ui.js"></script>
     <script>
     // ──────────────────────────────────────────────
     //  Helpers
@@ -1021,6 +1152,7 @@
         renderFooter();
         renderDynamicSkeleton();
         fetchDashboardData(eleve);
+        MHBookingUI.prefetch(eleve.slug).then(function () { renderNextCard(); });
         loadAnalysesForEleve(eleve.slug);
     }
 
@@ -1474,27 +1606,44 @@
         var zone = document.getElementById('next-zone');
         if (!zone || !_dash.data) { if (zone && _dash.error) zone.innerHTML = ''; return; }
         var next = MHCours.nextCours(_dash.data.sessions);
+        var bk = MHBookingUI.status();
+        var tz = MHBooking.browserTz();
+        var when = '', note = '', kicker = 'Prochain cours';
         if (next) {
-            zone.innerHTML =
-                '<section class="dash-next">' +
-                    '<div class="dash-next-text">' +
-                        '<span class="dash-kicker dash-kicker--dark">Prochain cours · Session ' + next.session + '</span>' +
-                        '<span class="dash-next-date">' + MHCours.escapeHtml(MHCours.fmtNext(next.date, next.heure)) + '</span>' +
-                    '</div>' +
-                    '<button type="button" class="dash-next-btn press" data-booking aria-expanded="false" aria-controls="koalendar-section">Changer</button>' +
-                '</section>';
-        } else {
-            zone.innerHTML =
-                '<section class="dash-next">' +
-                    '<div class="dash-next-text">' +
-                        '<span class="dash-kicker dash-kicker--dark">Prochain cours</span>' +
-                        '<span class="dash-next-date">Aucun cours prévu</span>' +
-                        '<span class="dash-next-sub">Choisis ton prochain créneau.</span>' +
-                    '</div>' +
-                    '<button type="button" class="dash-next-btn press" data-booking aria-expanded="false" aria-controls="koalendar-section">Réserver</button>' +
-                '</section>';
+            kicker = 'Prochain cours · Session ' + next.session;
+            var t = MHBooking.montrealToMs(next.date, next.heure);
+            if (t !== null && MHBooking.differsFromMontreal(t, tz)) {
+                when = MHBooking.fmtDayLong(t, tz) + ' · ' + MHBooking.fmtTime(t, tz);
+                note = MHBooking.montrealNote(t, tz);
+            } else {
+                when = MHCours.fmtNext(next.date, next.heure);
+            }
+        } else if (bk && bk.booked && bk.booked_start) {
+            when = MHBooking.fmtDayLong(bk.booked_start, tz) + ' · ' + MHBooking.fmtTime(bk.booked_start, tz);
+            note = MHBooking.montrealNote(bk.booked_start, tz);
         }
-        zone.querySelector('[data-booking]').addEventListener('click', toggleBooking);
+        var booked = !!when;
+        zone.innerHTML =
+            '<section class="dash-next">' +
+                '<div class="dash-next-text">' +
+                    '<span class="dash-kicker dash-kicker--dark">' + MHCours.escapeHtml(kicker) + '</span>' +
+                    '<span class="dash-next-date">' + (booked ? MHCours.escapeHtml(when) : 'Aucun cours prévu') + '</span>' +
+                    (note ? '<span class="dash-next-sub">' + MHCours.escapeHtml(note) + '</span>' : '') +
+                    (booked ? '' : '<span class="dash-next-sub">Choisis ton prochain créneau.</span>') +
+                '</div>' +
+                '<button type="button" class="dash-next-btn press" data-booking aria-haspopup="dialog">' + (booked ? 'Changer' : 'Réserver') + '</button>' +
+            '</section>';
+        zone.querySelector('[data-booking]').addEventListener('click', openBooking);
+    }
+
+    // « Réserver » / « Changer » : écran intégré (BOOKING_MODE=native),
+    // sinon Koalendar comme avant.
+    function openBooking(e) {
+        var btn = e.currentTarget;
+        MHBookingUI.open(btn, {
+            onDone: function () { if (_dash.eleve) fetchDashboardData(_dash.eleve); },
+            fallback: toggleKoalendar
+        });
     }
 
     // ── Session (frise des 8 cours) ───────────────
@@ -1751,8 +1900,7 @@
             '</div>';
     }
 
-    function toggleBooking(e) {
-        var btn = e.currentTarget;
+    function toggleKoalendar(btn) {
         var section = document.getElementById('koalendar-section');
         if (!section) return;
         var isOpen = section.classList.toggle('open');
