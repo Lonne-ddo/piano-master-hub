@@ -173,6 +173,41 @@
     return String(tz).split('/').pop().replace(/_/g, ' ');
   }
 
+  // "Prochain cours" card on the home page.
+  // Only a lesson booked through the native booking (event_id → booked)
+  // is shown as an appointment (date + « Changer »). A planned lesson
+  // without booking reads "Cours K de la session N · à réserver".
+  // next: MHCours.nextCours(...) or null; status: /api/booking/status or null.
+  // state: 'booked' | 'to_book' | 'none'. `when` null = caller formats the
+  // Montréal date itself (same clock as the student).
+  function nextCardModel(next, status, viewTz) {
+    if (next && next.booked) {
+      var t = montrealToMs(next.date, next.heure);
+      var differs = t !== null && differsFromMontreal(t, viewTz);
+      return {
+        state: 'booked', kicker: 'Prochain cours · Session ' + next.session,
+        when: differs ? fmtDayLong(t, viewTz) + ' · ' + fmtTime(t, viewTz) : null,
+        note: differs ? montrealNote(t, viewTz) : '', sub: '', button: 'Changer'
+      };
+    }
+    if (next) {
+      return {
+        state: 'to_book', kicker: 'Prochain cours',
+        // non-breaking spaces: "session 2 · à réserver" stays on one line
+        when: 'Cours ' + next.cours + ' de la session\u00a0' + next.session + '\u00a0·\u00a0à\u00a0réserver',
+        note: '', sub: '', button: 'Réserver'
+      };
+    }
+    if (status && status.booked && status.booked_start) {
+      return {
+        state: 'booked', kicker: 'Prochain cours',
+        when: fmtDayLong(status.booked_start, viewTz) + ' · ' + fmtTime(status.booked_start, viewTz),
+        note: montrealNote(status.booked_start, viewTz), sub: '', button: 'Changer'
+      };
+    }
+    return { state: 'none', kicker: 'Prochain cours', when: 'Aucun cours prévu', note: '', sub: 'Choisis ton prochain créneau.', button: 'Réserver' };
+  }
+
   // Server error code → French message for the student.
   var ERRORS = {
     slot_taken: 'Ce créneau vient d’être pris. Choisis-en un autre.',
@@ -192,6 +227,6 @@
     fmtTime: fmtTime, fmtDayLong: fmtDayLong, fmtRange: fmtRange, monthTitle: monthTitle,
     differsFromMontreal: differsFromMontreal, montrealNote: montrealNote,
     buildDays: buildDays, nearest: nearest, habitualSlot: habitualSlot, dstNotice: dstNotice,
-    errorMessage: errorMessage, montrealToMs: montrealToMs, zoneLabel: zoneLabel
+    errorMessage: errorMessage, montrealToMs: montrealToMs, zoneLabel: zoneLabel, nextCardModel: nextCardModel
   };
 })(typeof window !== 'undefined' ? window : globalThis);
