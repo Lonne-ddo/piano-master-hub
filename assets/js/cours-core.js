@@ -141,7 +141,7 @@
             var sess = sessions[i];
             for (var k = 0; k < sess.cours.length; k++) {
                 var t = coursTime(sess.cours[k]);
-                if (t !== null && t > now) return { session: sess.n, cours: sess.cours[k].n, date: sess.cours[k].date, heure: sess.cours[k].heure };
+                if (t !== null && t > now) return { session: sess.n, cours: sess.cours[k].n, date: sess.cours[k].date, heure: sess.cours[k].heure, booked: sess.cours[k].booked === true };
             }
         }
         return null;

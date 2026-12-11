@@ -781,6 +781,7 @@
         @media (prefers-reduced-motion: reduce) { .bk-sheet, .bk-check { animation: none; } }
         .dash-next-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .dash-next-date { font-family: var(--d-serif); font-size: 24px; font-weight: 700; line-height: 1.1; }
+        .dash-next.is-to-book .dash-next-date { font-size: 20px; }
         .dash-next-sub { font-size: 13px; color: var(--d-gold-ink-2); }
         .dash-next-btn {
             flex: none; height: var(--d-tap); padding: 0 14px; border-radius: var(--d-r-md); border: 0;
@@ -1606,32 +1607,17 @@
         var zone = document.getElementById('next-zone');
         if (!zone || !_dash.data) { if (zone && _dash.error) zone.innerHTML = ''; return; }
         var next = MHCours.nextCours(_dash.data.sessions);
-        var bk = MHBookingUI.status();
-        var tz = MHBooking.browserTz();
-        var when = '', note = '', kicker = 'Prochain cours';
-        if (next) {
-            kicker = 'Prochain cours · Session ' + next.session;
-            var t = MHBooking.montrealToMs(next.date, next.heure);
-            if (t !== null && MHBooking.differsFromMontreal(t, tz)) {
-                when = MHBooking.fmtDayLong(t, tz) + ' · ' + MHBooking.fmtTime(t, tz);
-                note = MHBooking.montrealNote(t, tz);
-            } else {
-                when = MHCours.fmtNext(next.date, next.heure);
-            }
-        } else if (bk && bk.booked && bk.booked_start) {
-            when = MHBooking.fmtDayLong(bk.booked_start, tz) + ' · ' + MHBooking.fmtTime(bk.booked_start, tz);
-            note = MHBooking.montrealNote(bk.booked_start, tz);
-        }
-        var booked = !!when;
+        var m = MHBooking.nextCardModel(next, MHBookingUI.status(), MHBooking.browserTz());
+        var when = m.when !== null ? m.when : MHCours.fmtNext(next.date, next.heure);
         zone.innerHTML =
-            '<section class="dash-next">' +
+            '<section class="dash-next' + (m.state === 'to_book' ? ' is-to-book' : '') + '">' +
                 '<div class="dash-next-text">' +
-                    '<span class="dash-kicker dash-kicker--dark">' + MHCours.escapeHtml(kicker) + '</span>' +
-                    '<span class="dash-next-date">' + (booked ? MHCours.escapeHtml(when) : 'Aucun cours prévu') + '</span>' +
-                    (note ? '<span class="dash-next-sub">' + MHCours.escapeHtml(note) + '</span>' : '') +
-                    (booked ? '' : '<span class="dash-next-sub">Choisis ton prochain créneau.</span>') +
+                    '<span class="dash-kicker dash-kicker--dark">' + MHCours.escapeHtml(m.kicker) + '</span>' +
+                    '<span class="dash-next-date">' + MHCours.escapeHtml(when) + '</span>' +
+                    (m.note ? '<span class="dash-next-sub">' + MHCours.escapeHtml(m.note) + '</span>' : '') +
+                    (m.sub ? '<span class="dash-next-sub">' + MHCours.escapeHtml(m.sub) + '</span>' : '') +
                 '</div>' +
-                '<button type="button" class="dash-next-btn press" data-booking aria-haspopup="dialog">' + (booked ? 'Changer' : 'Réserver') + '</button>' +
+                '<button type="button" class="dash-next-btn press" data-booking aria-haspopup="dialog">' + MHCours.escapeHtml(m.button) + '</button>' +
             '</section>';
         zone.querySelector('[data-booking]').addEventListener('click', openBooking);
     }
