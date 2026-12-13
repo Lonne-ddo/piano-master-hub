@@ -100,3 +100,65 @@ test('Montréal wall clock → instant, across DST', () => {
   assert.equal(B.zoneLabel('Europe/Paris'), 'Paris');
   assert.equal(B.zoneLabel('America/Toronto'), 'Montréal');
 });
+
+// 21 days from Wed 9 Dec 2026: weekdays 16:00–21:00 Montréal (22 h–3 h in
+// Paris), weekends 10:00–14:00 Montréal (16 h–20 h in Paris). Every 30 min.
+function threeWeeks({ weekends = true } = {}) {
+  const out = [];
+  for (let i = 0; i < 21; i++) {
+    const day = new Date(Date.UTC(2026, 11, 9 + i));
+    const key = day.toISOString().slice(0, 10);
+    const we = day.getUTCDay() === 0 || day.getUTCDay() === 6;
+    if (we && !weekends) continue;
+    const [from, to] = we ? [10 * 60, 14 * 60] : [16 * 60, 21 * 60];
+    for (let m = from; m + 90 <= to; m += 30) {
+      out.push(slot(key + ' ' + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')));
+    }
+  }
+  return out;
+}
+const dayOf = (s, tz) => B.wall(Date.parse(s.start), tz).key;
+
+test('nearest, Paris student: Saturdays/Sundays first (8 h–21 h 30 at home)', () => {
+  const n = B.nearest(threeWeeks(), 'Europe/Paris', 4);
+  assert.deepEqual(n.map((s) => dayOf(s, 'Europe/Paris')), ['2026-12-12', '2026-12-13', '2026-12-19', '2026-12-20']);
+  assert.ok(n.every((s) => !s.late));
+  assert.equal(B.fmtTime(n[0].start, 'Europe/Paris'), '16 h 00');
+});
+
+test('nearest, Paris student: fewer than 4 in hours → completed, marked late', () => {
+  const slots = threeWeeks().filter((s) => Date.parse(s.start) < at('2026-12-15 00:00')); // one weekend
+  const n = B.nearest(slots, 'Europe/Paris', 4);
+  assert.equal(n.length, 4);
+  assert.deepEqual(n.map((s) => !!s.late), [false, false, true, true], 'in-hours first, then late');
+  assert.deepEqual(n.slice(0, 2).map((s) => dayOf(s, 'Europe/Paris')), ['2026-12-12', '2026-12-13']);
+  // Late ones: earliest days not already listed, at the time shown in Paris.
+  assert.deepEqual(n.slice(2).map((s) => dayOf(s, 'Europe/Paris')), ['2026-12-09', '2026-12-10']);
+  assert.equal(B.fmtTime(n[2].start, 'Europe/Paris'), '22 h 00');
+  assert.equal(slots.some((s) => s.late), false, 'input not modified');
+  // No weekend at all: the 4 earliest, all late.
+  const none = B.nearest(threeWeeks({ weekends: false }), 'Europe/Paris', 4);
+  assert.deepEqual(none.map((s) => !!s.late), [true, true, true, true]);
+});
+
+test('nearest, Montréal student: unchanged (first slot of the 4 earliest days)', () => {
+  const slots = threeWeeks();
+  const before = [];                         // previous algorithm
+  const seen = {};
+  for (const s of slots) {
+    const k = dayOf(s, 'America/Toronto');
+    if (before.length < 4 && !seen[k]) { seen[k] = 1; before.push(s); }
+  }
+  const n = B.nearest(slots, 'America/Toronto', 4);
+  assert.deepEqual(n.map((s) => s.start), before.map((s) => s.start));
+  assert.ok(n.every((s) => !s.late));
+  assert.deepEqual(n.map((s) => dayOf(s, 'America/Toronto')), ['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12']);
+});
+
+test('student hours bounds: 8 h 00 and 21 h 30 in, 7 h 30 and 22 h 00 out', () => {
+  const tz = 'Europe/Paris';
+  assert.equal(B.inStudentHours(slot('2026-12-15 02:00').start, tz), true);   // 08:00 Paris
+  assert.equal(B.inStudentHours(slot('2026-12-15 15:30').start, tz), true);   // 21:30 Paris
+  assert.equal(B.inStudentHours(slot('2026-12-15 01:30').start, tz), false);  // 07:30 Paris
+  assert.equal(B.inStudentHours(slot('2026-12-15 16:00').start, tz), false);  // 22:00 Paris
+});

@@ -189,7 +189,9 @@ var MHBookingUI = (function () {
       var on = st.sel && st.sel.start === n.start;
       var note = B.montrealNote(n.start, viewTz);
       html += '<button type="button" class="bk-row press' + (on ? ' is-on' : '') + '" data-act="pick" data-start="' + esc(n.start) + '">' +
-        '<span class="bk-row-day">' + esc(B.fmtDayLong(n.start, viewTz)) + (note ? '<small>' + esc(note) + '</small>' : '') + '</span>' +
+        '<span class="bk-row-day">' + esc(B.fmtDayLong(n.start, viewTz)) +
+          (n.late ? '<small class="bk-late">tard chez toi</small>' : '') +
+          (note ? '<small>' + esc(note) + '</small>' : '') + '</span>' +
         '<span class="bk-row-t">' + esc(slotLabel(n)) + '</span></button>';
     });
     html += '</div>' +
