@@ -411,6 +411,9 @@
       font-size: 16px; font-family: inherit;
     }
     .acc-select:focus { outline: none; border-color: var(--v); }
+    .tz-other { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .tz-other input.acc-select { width: 170px; }
+    .tz-ok { min-width: 44px; cursor: pointer; }
     .ant-input { width: 96px; }
     .date-label {
       font-size: 10.5px;
@@ -1041,7 +1044,7 @@
     .ss-new-hint { flex-basis: 100%; font-size: 12px; color: var(--ss-text-3); }
     .ss-card { border-radius: 18px; background: var(--ss-surface-2); border: 1px solid var(--ss-border-2); display: flex; flex-direction: column; overflow: hidden; }
     .ss-card-head {
-      padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap;
       border-bottom: 1px solid var(--ss-border-2);
     }
     .ss-card-title { display: flex; flex-direction: column; gap: 2px; }
@@ -1050,41 +1053,72 @@
     .ss-card-title strong { color: var(--ss-gold); }
     .ss-card-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .ss-row {
-      display: grid; grid-template-columns: 70px 1fr 160px 200px; align-items: center; gap: 12px;
+      display: grid; grid-template-columns: 70px 1fr 240px 44px; align-items: center; gap: 12px;
       padding: 6px 18px; min-height: 56px; border-top: 1px solid var(--ss-border-2);
       transition: background-color .3s ease;
     }
     .ss-row:first-of-type { border-top-color: transparent; }
     .ss-row.is-hl { background: var(--ss-hl); }
     .ss-row-n { font-family: var(--ss-mono); font-size: 12px; color: var(--ss-violet-text); }
-    .ss-date {
-      justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ss-text);
-      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left;
-      text-decoration: underline dotted transparent; text-underline-offset: 4px;
-    }
-    .ss-date:hover { text-decoration-color: var(--ss-text-3); }
-    .ss-date .ss-time { color: var(--ss-text-3); font-weight: 500; }
     .ss-edit { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .ss-edit input {
       min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--ss-border-3);
       background: var(--ss-surface); color: var(--ss-text); font-family: inherit; font-size: 16px; color-scheme: dark;
     }
     .ss-status { font-size: 12px; font-weight: 600; color: var(--ss-text-3); }
-    .ss-status.published { color: var(--ss-violet-text); }
-    .ss-status.next { color: var(--ss-gold); }
-    .ss-status.shifted { color: var(--ss-violet-pale); }
+    .ss-status.done { color: var(--ss-violet-text); }
+    .ss-status.booked { color: var(--ss-gold); }
+    .ss-status.to_book { color: var(--ss-text-2); }
+    .ss-status.past { color: var(--ss-danger); }
+    .ss-date-txt { font-size: 15px; font-weight: 600; color: var(--ss-text); }
+    .ss-date-txt small { display: block; font-size: 12px; font-weight: 500; color: var(--ss-text-3); }
+    .ss-next {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 14px 18px; border-radius: 14px; background: var(--ss-surface-2); border: 1px solid var(--ss-border-2);
+    }
+    .ss-next.is-booked { border-color: var(--ss-gold); }
+    .ss-next-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ss-next-kicker { font-family: var(--ss-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ss-text-3); }
+    .ss-next-kicker b { color: var(--ss-gold); font-weight: 600; }
+    .ss-next.is-to-book .ss-next-kicker b { color: var(--ss-violet-pale); }
+    .ss-next-when { font-size: 16px; font-weight: 700; color: var(--ss-text); }
+    .ss-next-when span { font-weight: 500; color: var(--ss-text-3); white-space: nowrap; }
+    .ss-card-head .ss-card-title { min-width: 0; flex: 1 1 auto; }
+    .ss-card-head .ss-card-head-actions { flex: 0 0 auto; }
+    .ss-next a.ss-btn { display: inline-flex; align-items: center; text-decoration: none; }
+    .ss-menu { position: relative; justify-self: end; }
+    .ss-menu-btn {
+      width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--ss-border-3);
+      background: var(--ss-surface); color: var(--ss-text-2); font-family: inherit; font-size: 18px; font-weight: 700;
+      line-height: 1; cursor: pointer;
+    }
+    .ss-menu-btn[aria-expanded="true"] { border-color: var(--ss-violet); color: var(--ss-text); }
+    .ss-menu-list {
+      position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 230px;
+      display: flex; flex-direction: column; padding: 6px; border-radius: 12px;
+      background: var(--ss-surface); border: 1px solid var(--ss-border-3); box-shadow: 0 12px 32px rgba(0,0,0,.45);
+    }
+    .ss-menu-list[hidden] { display: none; }
+    .ss-menu-list button {
+      min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; text-align: left;
+      color: var(--ss-text); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .ss-menu-list button:hover:not([disabled]), .ss-menu-list button:focus-visible { background: var(--ss-hl); outline: none; }
+    .ss-menu-list button[disabled] { opacity: .45; cursor: default; }
+    .ss-menu-list button.danger { color: var(--ss-danger); }
     .ss-status small { display: block; font-weight: 500; color: var(--ss-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ss-status .ss-booked { color: var(--ss-gold); white-space: normal; }
     .ss-status .ss-booked a { color: inherit; text-decoration: underline; }
     .ss-status .ss-sync-fail { color: var(--ss-danger); white-space: normal; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-    .ss-shift { justify-self: end; min-height: 40px; }
     .ss-help { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ss-text-3); }
     .ss-auto { font-size: 12px; color: var(--ss-violet-pale); }
     .ss-empty { padding: 18px; font-size: 14px; color: var(--ss-text-3); }
     @media (max-width: 760px) {
-      .ss-row { grid-template-columns: 62px 1fr; row-gap: 2px; padding: 10px 14px; }
-      .ss-status { grid-column: 2; }
-      .ss-shift { grid-column: 1 / -1; justify-self: stretch; }
+      .ss-row { grid-template-columns: 56px 1fr 44px; row-gap: 2px; padding: 10px 14px; }
+      .ss-row .ss-edit { grid-column: 2 / -1; }
+      .ss-status { grid-column: 2; grid-row: 2; }
+      .ss-menu { grid-column: 3; grid-row: 1 / span 2; }
+      .ss-card-head-actions .ss-menu { grid-row: auto; }
       .ss-name { font-size: 30px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1262,6 +1296,8 @@
 </div>
 
 <!-- ═══ SCRIPTS ═══════════════════════════════════════════════ -->
+<script src="/assets/js/booking-core.js"></script>
+<script src="/assets/js/admin-sessions-core.js"></script>
 <script>
 // ─── App logic ─────────────────────────────────────────────────
 // Fallback hardcodé — remplacé par /api/eleves au boot (cf init()).
@@ -1437,6 +1473,10 @@ function renderProfile(s) {
           <option value="avec_fin"${avecFin ? ' selected' : ''}>Avec fin (sessions de 8 cours)</option>
           <option value="sans_fin"${avecFin ? '' : ' selected'}>Sans fin</option>
         </select>
+      </div>
+      <div class="date-edit">
+        <label class="date-label" for="tzSelect">Fuseau</label>
+        ${fuseauControl(s)}
       </div>
       <div class="date-edit">
         <label class="date-label" for="antInput">Séances antérieures</label>
@@ -1868,6 +1908,71 @@ async function setSeancesAnterieures(studentId, raw) {
 }
 window.setSeancesAnterieures = setSeancesAnterieures;
 
+// Fuseau de l'élève (IANA) : prime sur le navigateur côté élève (réservation,
+// accueil, mail, « Voir comme élève »). Vide = fuseau du navigateur.
+const FUSEAUX = [
+  ['America/Toronto', 'Montréal (America/Toronto)'],
+  ['Europe/Paris', 'Paris (Europe/Paris)'],
+  ['Europe/Brussels', 'Bruxelles (Europe/Brussels)'],
+  ['Africa/Abidjan', 'Abidjan (Africa/Abidjan)'],
+];
+const fuseauOther = {};   // par élève : saisie « Autre… » ouverte
+function fuseauControl(s) {
+  const cur = typeof s.fuseau === 'string' ? s.fuseau : '';
+  const known = !cur || FUSEAUX.some(([v]) => v === cur);
+  const sid = escapeHtml(s.id);
+  const select = `<select id="tzSelect" class="acc-select" onchange="onFuseauSelect('${sid}', this.value)">
+    <option value=""${cur ? '' : ' selected'}>Navigateur de l’élève</option>
+    ${FUSEAUX.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${escapeHtml(l)}</option>`).join('')}
+    ${known ? '' : `<option value="${escapeHtml(cur)}" selected>${escapeHtml(cur)}</option>`}
+    <option value="__other">Autre…</option>
+  </select>`;
+  if (!fuseauOther[s.id]) return select;
+  return `<span class="tz-other">${select}
+    <input id="tzOtherInput" class="acc-select" type="text" placeholder="ex. Europe/Zurich" autocomplete="off" spellcheck="false"
+      onkeydown="if (event.key === 'Enter') { event.preventDefault(); setFuseau('${sid}', this.value); }" />
+    <button type="button" class="acc-select tz-ok" onclick="setFuseau('${sid}', document.getElementById('tzOtherInput').value)">OK</button></span>`;
+}
+function onFuseauSelect(studentId, value) {
+  if (value === '__other') {
+    fuseauOther[studentId] = true;
+    renderProfile(clientCache[studentId]);
+    setTimeout(() => { const el = document.getElementById('tzOtherInput'); if (el) el.focus(); }, 30);
+    return;
+  }
+  setFuseau(studentId, value);
+}
+window.onFuseauSelect = onFuseauSelect;
+
+async function setFuseau(studentId, raw) {
+  const value = String(raw || '').trim();
+  showToast('Sauvegarde…');
+  try {
+    const res = await fetch(`/api/eleves/${studentId}`, {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fuseau: value || null }),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok || payload.error || !(payload.ok || payload.success)) {
+      throw new Error(payload.error || `HTTP ${res.status}`);
+    }
+    fuseauOther[studentId] = false;
+    if (payload.data) {
+      clientCache[studentId] = payload.data;
+      const scrollY = window.scrollY;
+      renderProfile(payload.data);
+      window.scrollTo(0, scrollY);
+    }
+    showToast(value ? `Fuseau : ${value} ✓` : 'Fuseau du navigateur ✓');
+  } catch (e) {
+    showToast(/fuseau invalide/.test(e.message || '') ? 'Fuseau inconnu (ex. Europe/Paris)' : 'Erreur, réessaie');
+    if (clientCache[studentId] && !fuseauOther[studentId]) renderProfile(clientCache[studentId]);
+  }
+}
+window.setFuseau = setFuseau;
+
 // Type d'accompagnement : avec_fin (fin = 1re séance + 8 semaines) | sans_fin
 async function setAccompagnement(studentId, value) {
   showToast('Sauvegarde…');
@@ -2017,16 +2122,10 @@ window.deleteSeanceUi = deleteSeanceUi;
 // POST /api/eleves/:id/sessions { action, … } — cf. functions/api/_lib/sessions.js
 const sessionsUi = {};   // par élève : { selected, adding, editing: 'session:cours', hl: { session, from } }
 const MONTHS_ADMIN = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-const DAYS_ADMIN = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
 
 function isoToLocalDate(iso) {
   const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
-}
-function fmtCoursDate(iso, withYear = true) {
-  const d = isoToLocalDate(iso);
-  if (!d) return 'À planifier';
-  return `${DAYS_ADMIN[d.getDay()]} ${d.getDate()} ${MONTHS_ADMIN[d.getMonth()]}${withYear ? ' ' + d.getFullYear() : ''}`;
 }
 function fmtShortDate(iso) {
   const d = isoToLocalDate(iso);
@@ -2037,10 +2136,6 @@ function addDaysLocal(iso, days) {
   if (!d) return '';
   d.setDate(d.getDate() + days);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-function dayDiffLocal(a, b) {
-  const da = isoToLocalDate(a), db = isoToLocalDate(b);
-  return da && db ? Math.round((db - da) / 86400000) : 0;
 }
 
 // Séance publiée rattachée à un cours (ou null)
@@ -2057,20 +2152,6 @@ function nextCoursKey(studentId) {
     }
   }
   return null;
-}
-
-function coursStatus(studentId, sess, c, nextKey) {
-  const pub = seanceForCours(studentId, sess.n, c.n);
-  if (pub) return { cls: 'published', label: 'Publié', sub: pub.titre };
-  if (nextKey === sess.n + ':' + c.n) return { cls: 'next', label: 'Prochain cours' };
-  if (!c.date) return { cls: '', label: 'À planifier' };
-  if (c.initial_date && c.date !== c.initial_date) {
-    const diff = dayDiffLocal(c.initial_date, c.date);
-    if (diff > 0 && diff % 7 === 0) return { cls: 'shifted', label: `Décalé +${diff / 7} sem.` };
-    return { cls: 'shifted', label: 'Déplacé' };
-  }
-  if (c.date < todayIso()) return { cls: '', label: 'Passé, non publié' };
-  return { cls: '', label: 'À venir' };
 }
 
 // Lesson booked from the student space: who booked + link to the Google event.
@@ -2106,6 +2187,54 @@ function defaultSelectedSession(studentId) {
   return list.length ? list[list.length - 1].n : null;
 }
 
+// « … » menus (row actions, session actions): one open at a time.
+let ssMenuOpen = null;
+function ssMenu(id, label, items) {
+  const open = ssMenuOpen === id;
+  return `<div class="ss-menu" data-menu="${id}">
+    <button type="button" class="ss-menu-btn" aria-haspopup="true" aria-expanded="${open}" aria-label="${escapeHtml(label)}" onclick="toggleSsMenu('${id}')">…</button>
+    <div class="ss-menu-list" role="menu" ${open ? '' : 'hidden'}>
+      ${items.map(it => `<button type="button" role="menuitem"${it.danger ? ' class="danger"' : ''} onclick="${it.onclick}"${it.disabled ? ' disabled' : ''}>${escapeHtml(it.label)}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function toggleSsMenu(id) {
+  ssMenuOpen = ssMenuOpen === id ? null : id;
+  document.querySelectorAll('#sessionsCard .ss-menu').forEach(m => {
+    const on = m.dataset.menu === ssMenuOpen;
+    m.querySelector('.ss-menu-btn').setAttribute('aria-expanded', String(on));
+    m.querySelector('.ss-menu-list').hidden = !on;
+    if (on) { const first = m.querySelector('.ss-menu-list button:not([disabled])'); if (first) first.focus(); }
+  });
+}
+window.toggleSsMenu = toggleSsMenu;
+function closeSsMenu() { if (ssMenuOpen) toggleSsMenu(ssMenuOpen); }
+document.addEventListener('click', (e) => {
+  if (ssMenuOpen && !e.target.closest('.ss-menu')) closeSsMenu();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !ssMenuOpen) return;
+  const btn = document.querySelector(`#sessionsCard .ss-menu[data-menu="${ssMenuOpen}"] .ss-menu-btn`);
+  closeSsMenu();
+  if (btn) btn.focus();
+});
+
+// Bandeau « Prochain cours » (toutes sessions) : réservé ou à réserver,
+// heure de Montréal + heure chez l'élève (fuseau de la fiche).
+function nextCoursBanner(studentId) {
+  const rec = clientCache[studentId] || {};
+  const b = MHAdminSessions.nextBanner(sessionsCache[studentId] || [],
+    (sn, cn) => !!seanceForCours(studentId, sn, cn), todayIso(), rec.fuseau || null, rec.nom || studentId);
+  if (!b) return '';
+  return `<div class="ss-next ${b.state === 'booked' ? 'is-booked' : 'is-to-book'}">
+    <div class="ss-next-text">
+      <span class="ss-next-kicker">Prochain cours · <b>${escapeHtml(b.label)}</b> · ${escapeHtml(b.what)}</span>
+      <span class="ss-next-when">${escapeHtml(b.when)}${b.student ? ` <span>${escapeHtml(b.student)}</span>` : ''}</span>
+    </div>
+    ${b.link ? `<a class="ss-btn small" href="${escapeHtml(b.link)}" target="_blank" rel="noopener">Voir l’événement Google</a>` : ''}
+  </div>`;
+}
+
 function renderSessionsCard(studentId) {
   const card = document.getElementById('sessionsCard');
   const sessions = sessionsCache[studentId];
@@ -2113,9 +2242,11 @@ function renderSessionsCard(studentId) {
   const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
   if (!sessions.some(x => x.n === ui.selected)) ui.selected = defaultSelectedSession(studentId);
   const sid = escapeHtml(studentId);
-  const nom = (clientCache[studentId] || {}).nom || studentId;
+  const rec = clientCache[studentId] || {};
+  const nom = rec.nom || studentId;
   const sess = sessions.find(x => x.n === ui.selected) || null;
-  const nextKey = nextCoursKey(studentId);
+  const today = todayIso();
+  const A = MHAdminSessions;
 
   // Valeurs par défaut de « + Nouvelle session » : 1 semaine après le dernier cours
   const last = sessions[sessions.length - 1];
@@ -2125,17 +2256,15 @@ function renderSessionsCard(studentId) {
 
   let body = '';
   if (sess) {
-    const dates = sess.cours.map(c => c.date).filter(Boolean);
-    const start = dates.length ? fmtCoursDate(dates[0]) : '—';
-    const end = sess.cours[7].date ? fmtCoursDate(sess.cours[7].date) : 'à planifier';
-    const lastInit = sess.cours[7].initial_date;
-    const weeks = sess.cours[7].date && lastInit ? dayDiffLocal(lastInit, sess.cours[7].date) / 7 : 0;
     const changed = sess.cours.some(c => c.initial_date !== undefined && (c.date || null) !== (c.initial_date || null));
     const removable = sess.n === sessions.length && !sess.cours.some(c => seanceForCours(studentId, sess.n, c.n));
+    const summary = A.sessionSummary(sess, (cn) => !!seanceForCours(studentId, sess.n, cn), today);
     const rows = sess.cours.map(c => {
-      const st = coursStatus(studentId, sess, c, nextKey);
+      const pub = seanceForCours(studentId, sess.n, c.n);
+      const state = A.coursState(c, !!pub, today);
       const editing = ui.editing === sess.n + ':' + c.n;
       const hl = ui.hl && ui.hl.session === sess.n && c.n >= ui.hl.from;
+      const there = state === 'booked' && c.heure ? A.studentTime(c.date, c.heure, rec.fuseau || null, nom) : '';
       const dateCell = editing
         ? `<div class="ss-edit">
             <input type="date" id="ssEditDate" value="${escapeHtml(c.date || '')}" aria-label="Date du cours ${c.n}" />
@@ -2143,25 +2272,29 @@ function renderSessionsCard(studentId) {
             <button type="button" class="ss-btn small primary" onclick="saveCoursEdit('${sid}', ${sess.n}, ${c.n})">OK</button>
             <button type="button" class="ss-btn small" onclick="editCours('${sid}', null)">Annuler</button>
           </div>`
-        : `<button type="button" class="ss-date" onclick="editCours('${sid}', '${sess.n}:${c.n}')" title="Modifier la date ou l'heure">${escapeHtml(fmtCoursDate(c.date))}${c.heure ? ` <span class="ss-time">· ${escapeHtml(c.heure.replace(':', ' h '))}</span>` : ''}</button>`;
+        : `<span class="ss-date-txt">${escapeHtml(A.dateLabel(c, state))}${there ? `<small>${escapeHtml(there.replace(/^· /, ''))}</small>` : ''}</span>`;
+      const menu = ssMenu(`c${sess.n}-${c.n}`, `Actions du cours ${c.n}`, [
+        { label: "Décaler d'une semaine", onclick: `shiftCours('${sid}', ${sess.n}, ${c.n})`, disabled: !c.date || state === 'done' },
+        { label: 'Modifier la date', onclick: `editCours('${sid}', '${sess.n}:${c.n}')` },
+      ]);
       return `<div class="ss-row${hl ? ' is-hl' : ''}">
         <span class="ss-row-n">Cours ${c.n}</span>
         ${dateCell}
-        <span class="ss-status ${st.cls}">${escapeHtml(st.label)}${st.sub ? `<small>${escapeHtml(st.sub)}</small>` : ''}${bookedBadge(c, sid, sess.n)}</span>
-        <button type="button" class="ss-btn small ss-shift" onclick="shiftCours('${sid}', ${sess.n}, ${c.n})"${!c.date || st.cls === 'published' ? ' disabled' : ''}>Décaler d'une semaine</button>
+        <span class="ss-status ${state}">${escapeHtml(A.STATES[state])}${pub ? `<small>${escapeHtml(pub.titre)}</small>` : ''}${bookedBadge(c, sid, sess.n)}</span>
+        ${editing ? '' : menu}
       </div>`;
     }).join('');
+    const headMenu = ssMenu(`s${sess.n}`, `Actions de la session ${sess.n}`, [
+      { label: 'Réinitialiser les dates', onclick: `resetSessionUi('${sid}', ${sess.n})`, disabled: !changed },
+      ...(removable ? [{ label: 'Supprimer la session', onclick: `deleteSessionUi('${sid}', ${sess.n})`, danger: true }] : []),
+    ]);
     body = `<section class="ss-card">
       <div class="ss-card-head">
         <div class="ss-card-title">
-          <b>Session ${sess.n} · 8 cours, 1 par semaine</b>
-          <span>Du ${escapeHtml(start)} au <strong>${escapeHtml(end)}</strong>${weeks > 0 ? ` · décalée de ${weeks} sem.` : ''}</span>
+          <b>${escapeHtml(summary)}</b>
           ${sess.auto ? '<span class="ss-auto">Session calculée à partir des séances publiées : elle sera enregistrée à la première modification.</span>' : ''}
         </div>
-        <div class="ss-card-head-actions">
-          ${removable ? `<button type="button" class="ss-btn small" onclick="deleteSessionUi('${sid}', ${sess.n})">Supprimer la session</button>` : ''}
-          <button type="button" class="ss-btn small" onclick="sessionAction('${sid}', { action: 'reset', session: ${sess.n} })"${changed ? '' : ' disabled'}>Réinitialiser les dates</button>
-        </div>
+        <div class="ss-card-head-actions">${headMenu}</div>
       </div>
       ${rows}
     </section>`;
@@ -2180,6 +2313,7 @@ function renderSessionsCard(studentId) {
         <button type="button" class="ss-btn primary" onclick="openQuickUpdateModal('${sid}')">Publier une séance</button>
       </div>
     </div>
+    ${nextCoursBanner(studentId)}
     <div class="ss-tabs" role="group" aria-label="Sessions">
       ${sessions.map(x => `<button type="button" class="ss-tab" aria-pressed="${x.n === ui.selected}" onclick="selectSessionTab('${sid}', ${x.n})">${escapeHtml(sessionTabLabel(studentId, x))}</button>`).join('')}
       <button type="button" class="ss-tab add" aria-expanded="${!!ui.adding}" onclick="toggleNewSession('${sid}')">+ Nouvelle session</button>
@@ -2192,8 +2326,15 @@ function renderSessionsCard(studentId) {
       <span class="ss-new-hint">8 cours, un par semaine à la même heure. La date de fin est celle du 8e cours.</span>
     </form>
     ${body}
-    <p class="ss-help">« Décaler d'une semaine » repousse ce cours et tous les suivants ; la date de fin suit. Une fiche publiée se range toute seule dans le cours dont la date est la plus proche.</p>`;
+    <p class="ss-help">« Décaler d'une semaine » (menu « … » d'un cours) repousse ce cours et tous les suivants ; la date de fin suit. Une fiche publiée se range toute seule dans le cours dont la date est la plus proche.</p>`;
 }
+
+async function resetSessionUi(studentId, sessionN) {
+  ssMenuOpen = null;
+  if (!window.confirm(`Réinitialiser les dates de la session ${sessionN} ? Les 8 cours reprennent leurs dates d'origine.`)) { renderSessionsCard(studentId); return; }
+  await sessionAction(studentId, { action: 'reset', session: sessionN }, 'Dates réinitialisées ✓');
+}
+window.resetSessionUi = resetSessionUi;
 
 function selectSessionTab(studentId, n) {
   const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
@@ -2211,6 +2352,7 @@ function toggleNewSession(studentId) {
 window.toggleNewSession = toggleNewSession;
 
 function editCours(studentId, key) {
+  ssMenuOpen = null;
   const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
   ui.editing = key; ui.hl = null;
   renderSessionsCard(studentId);
@@ -2257,6 +2399,7 @@ async function createSessionUi(studentId) {
 window.createSessionUi = createSessionUi;
 
 async function shiftCours(studentId, sessionN, coursN) {
+  ssMenuOpen = null;
   const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
   if (await sessionAction(studentId, { action: 'shift', session: sessionN, cours: coursN }, `Cours ${coursN} à 8 décalés d'une semaine ✓`)) {
     ui.hl = { session: sessionN, from: coursN };
@@ -2278,7 +2421,8 @@ async function saveCoursEdit(studentId, sessionN, coursN) {
 window.saveCoursEdit = saveCoursEdit;
 
 async function deleteSessionUi(studentId, sessionN) {
-  if (!window.confirm(`Supprimer la session ${sessionN} ? Ses 8 dates seront effacées (aucune séance publiée n'y est rattachée).`)) return;
+  ssMenuOpen = null;
+  if (!window.confirm(`Supprimer la session ${sessionN} ? Ses 8 dates seront effacées (aucune séance publiée n'y est rattachée).`)) { renderSessionsCard(studentId); return; }
   const ui = sessionsUi[studentId] || (sessionsUi[studentId] = {});
   if (await sessionAction(studentId, { action: 'delete', session: sessionN }, `Session ${sessionN} supprimée ✓`)) {
     ui.selected = null;

@@ -57,6 +57,7 @@ const PROTECTED_FIELDS = [
   'doc_url',
   'canaux',
   'email',
+  'fuseau',
   'archived',
   'roadmap',      // parcours retiré : donnée héritée conservée, ignorée
   'nb_seances',
@@ -79,6 +80,7 @@ export async function onRequestOptions() {
 
 // ─── HELPERS ─────────────────────────────────────────────────────
 import { requireAdminPassword } from '../_lib/session.js';
+import { isValidTimeZone } from '../_lib/tz.js';
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -265,6 +267,17 @@ export async function onRequestPatch({ params, request, env }) {
       updated.email = newEmail;
       if (oldEmail && oldEmail !== newEmail) emailIndexOld = oldEmail;
       emailIndexNew = newEmail;
+    }
+  }
+
+  // ── Handle fuseau (IANA, ex. Europe/Paris) : vide = fuseau du navigateur ──
+  if (body.fuseau !== undefined) {
+    if (body.fuseau === null || body.fuseau === '') {
+      delete updated.fuseau;
+    } else if (!isValidTimeZone(String(body.fuseau).trim())) {
+      return jsonResponse({ error: 'fuseau invalide (ex. Europe/Paris)' }, 400);
+    } else {
+      updated.fuseau = String(body.fuseau).trim();
     }
   }
 

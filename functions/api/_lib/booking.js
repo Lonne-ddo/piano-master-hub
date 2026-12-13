@@ -17,7 +17,7 @@ import {
   currentSession, isIsoDate, isTime,
 } from './sessions.js';
 import { getGrid, SLOT_MINUTES, LEAD_HOURS } from './booking-slots.js';
-import { BOOKING_TZ, zonedParts, zonedToUtc, toZonedIso, zonedDate } from './tz.js';
+import { BOOKING_TZ, zonedParts, zonedToUtc, toZonedIso, zonedDate, isValidTimeZone } from './tz.js';
 import { syncSessions } from './booking-sync.js';
 
 const MIN = 60 * 1000;
@@ -317,7 +317,7 @@ export async function bookLesson(opts) {
     if (mailer) {
       try {
         mail = await mailer({
-          record, slug, name, startMs, endMs: startMs + LESSON_MS, studentTz: opts.studentTz,
+          record, slug, name, startMs, endMs: startMs + LESSON_MS, studentTz: studentZone(record, opts.studentTz),
           eventId: event.id, seq, moving, target: summary.target, shiftWeeks: plan.shiftWeeks,
         });
       } catch (e) { mail = { ok: false }; }
@@ -329,6 +329,12 @@ export async function bookLesson(opts) {
 }
 
 // ── Status for the booking screen ────────────────────────────────
+// Zone shown to the student: the « fuseau » set in the admin wins over the browser.
+export function studentZone(record, browserTz) {
+  if (record && isValidTimeZone(record.fuseau)) return record.fuseau;
+  return isValidTimeZone(browserTz) ? browserTz : undefined;
+}
+
 export function bookingStatus(record, history, now, tz = BOOKING_TZ) {
   const target = findTarget(record, history, now, {}, tz);
   const existing = target.error ? null : currentBooking(record, history, target, tz);
@@ -345,6 +351,7 @@ export function bookingStatus(record, history, now, tz = BOOKING_TZ) {
     can_change: !booked || existing.start - now >= LEAD_HOURS * HOUR,
     reference: ref !== null ? toZonedIso(ref, tz) : null,
     has_sessions: sessions.length > 0,
+    tz: isValidTimeZone(record.fuseau) ? record.fuseau : null,
   };
 }
 

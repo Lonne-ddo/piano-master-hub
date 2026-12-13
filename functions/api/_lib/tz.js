@@ -5,6 +5,12 @@
 
 export const BOOKING_TZ = 'America/Toronto';
 
+// IANA zone accepted by Intl (e.g. Europe/Paris). Used for the student's « fuseau ».
+export function isValidTimeZone(tz) {
+  if (typeof tz !== 'string' || !tz || tz.length > 64) return false;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; }
+}
+
 const formatters = new Map();
 function partsFormatter(tz) {
   let f = formatters.get(tz);

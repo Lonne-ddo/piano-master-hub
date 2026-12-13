@@ -283,3 +283,17 @@ test('changing a booked lesson: habit comes from the lesson before', async () =>
   assert.equal(st.booked_start, iso('2026-12-16 18:00'));
   assert.equal(st.reference, iso('2026-12-08 17:00'));
 });
+
+test('fuseau set in the admin wins over the browser zone (status + mail)', async () => {
+  const paris = { ...japhet(), fuseau: 'Europe/Paris' };
+  assert.equal(bookingStatus(paris, [], NOW).tz, 'Europe/Paris');
+  assert.equal(bookingStatus(japhet(), [], NOW).tz, null, 'no fuseau → browser zone');
+  assert.equal(bookingStatus({ ...japhet(), fuseau: 'Nowhere/Zone' }, [], NOW).tz, null);
+
+  let seen;
+  const mailer = async (m) => { seen = m.studentTz; return { ok: true }; };
+  await book(memStore(paris), fakeCalendar(), iso('2026-12-15 17:00'), { mailer, studentTz: 'America/Toronto' });
+  assert.equal(seen, 'Europe/Paris');
+  await book(memStore(japhet()), fakeCalendar(), iso('2026-12-15 17:00'), { mailer, studentTz: 'America/Vancouver' });
+  assert.equal(seen, 'America/Vancouver', 'no fuseau → browser zone sent by the page');
+});
