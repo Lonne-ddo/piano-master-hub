@@ -11,7 +11,7 @@ var notionsSlug = (notionsParams.get('eleve') || '').toLowerCase().trim();
 var notionsFicheId = (notionsParams.get('fiche') || '').trim();
 var notionsApp = document.getElementById('app');
 var notionsIndex = null;
-var notionsLib = { query: '', family: 'all', resume: null };
+var notionsLib = { query: '', family: 'all', resume: null, textIndex: null, textLoading: false };
 
 var NOTIONS_ICONS = {
     back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>',
@@ -26,11 +26,6 @@ function notionsEscape(s) {
     return String(s == null ? '' : s)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
-// Insensible à la casse, aux accents et au type d'apostrophe
-function notionsNormalize(s) {
-    return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘]/g, "'");
 }
 
 function notionsStoreGet(key) {
@@ -131,8 +126,10 @@ function notionsRenderLibrary() {
     input.value = notionsLib.query;
     input.addEventListener('input', function () {
         notionsLib.query = input.value;
+        if (input.value.trim()) notionsLoadTextIndex();
         notionsRenderList(false);
     });
+    if (notionsLib.query.trim()) notionsLoadTextIndex();
 
     Array.prototype.forEach.call(notionsApp.querySelectorAll('.chip'), function (btn) {
         btn.addEventListener('click', function () {
@@ -162,19 +159,32 @@ function notionsResetFilters() {
     if (input) input.focus();
 }
 
+// Texte des fiches pour la recherche : chargé une seule fois, au premier
+// usage de la recherche (les résultats par nom s'affichent en attendant).
+function notionsLoadTextIndex() {
+    if (notionsLib.textIndex || notionsLib.textLoading) return;
+    notionsLib.textLoading = true;
+    var ids = notionsIndex.notions.filter(function (n) { return n.fiche; }).map(function (n) { return n.id; });
+    Promise.all(ids.map(function (id) {
+        return notionsLoadJson('/data/fiches/' + encodeURIComponent(id) + '.json')
+            .catch(function () { return null; });
+    })).then(function (fiches) {
+        notionsLib.textIndex = MHNotionsSearch.buildTextIndex(fiches);
+        notionsLib.textLoading = false;
+        if (notionsLib.query.trim()) notionsRenderList(false);
+    }).catch(function () { notionsLib.textLoading = false; });
+}
+
 function notionsRenderList(firstRender) {
     var list = document.getElementById('lib-list');
     if (!list) return;
-    var q = notionsNormalize(notionsLib.query.trim());
+    var q = notionsLib.query.trim();
     var fam = notionsLib.family;
-    var familyNames = {};
-    notionsIndex.families.forEach(function (f) { familyNames[f.id] = notionsNormalize(f.name + ' ' + f.short); });
-
-    var hits = notionsIndex.notions.filter(function (n) {
-        if (fam !== 'all' && n.family !== fam) return false;
-        if (!q) return true;
-        return notionsNormalize(n.name).indexOf(q) !== -1 || (familyNames[n.family] || '').indexOf(q) !== -1;
-    });
+    // Ordre : nom, puis mots-clés, puis texte de fiche (cf. assets/js/notions-search.js)
+    var found = MHNotionsSearch.search(notionsIndex, q, fam, notionsLib.textIndex);
+    var hits = found.map(function (h) { return h.notion; });
+    var inFiche = {};
+    found.forEach(function (h) { if (h.rank === MHNotionsSearch.RANK_TEXT) inFiche[h.notion.id] = true; });
     var filtered = !!q || fam !== 'all';
     var total = notionsIndex.notions.length;
 
@@ -184,8 +194,18 @@ function notionsRenderList(firstRender) {
     var html = '';
     if (!filtered && notionsLib.resume) html += notionsLib.resume;
 
+    // Avec une recherche, la famille du meilleur résultat passe en premier.
+    var families = notionsIndex.families.slice();
+    if (q) {
+        var firstHit = {};
+        hits.forEach(function (n, i) { if (!(n.family in firstHit)) firstHit[n.family] = i; });
+        families.sort(function (a, b) {
+            var x = a.id in firstHit ? firstHit[a.id] : 1e9, y = b.id in firstHit ? firstHit[b.id] : 1e9;
+            return x - y;
+        });
+    }
     var groupIndex = 0;
-    notionsIndex.families.forEach(function (f) {
+    families.forEach(function (f) {
         var items = hits.filter(function (n) { return n.family === f.id; });
         if (!items.length) return;
         var anim = firstRender ? ' fu" style="animation-delay:' + (120 + groupIndex * 60) + 'ms' : '';
@@ -197,7 +217,7 @@ function notionsRenderList(firstRender) {
                     '<span class="group-count">' + items.length + (items.length > 1 ? ' notions' : ' notion') + '</span>' +
                 '</div>' +
                 '<ul class="group-list">' +
-                    items.map(notionsRowHtml).join('') +
+                    items.map(function (n) { return notionsRowHtml(n, inFiche[n.id]); }).join('') +
                 '</ul>' +
             '</section>';
     });
@@ -217,12 +237,13 @@ function notionsRenderList(firstRender) {
     if (reset) reset.addEventListener('click', notionsResetFilters);
 }
 
-function notionsRowHtml(n) {
+function notionsRowHtml(n, inFiche) {
     if (n.fiche) {
         return '<li><a class="row" href="' + notionsEscape(notionsFicheUrl(n.id)) + '">' +
             '<span class="row-body">' +
                 '<span class="row-name">' + notionsEscape(n.name) + '</span>' +
                 '<span class="row-ready">Fiche disponible</span>' +
+                (inFiche ? '<span class="row-hit">dans la fiche</span>' : '') +
             '</span>' +
             '<span style="color:var(--n-violet-text);display:flex">' + NOTIONS_ICONS.chevron + '</span>' +
         '</a></li>';
