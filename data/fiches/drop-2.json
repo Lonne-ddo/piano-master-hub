@@ -1,0 +1,85 @@
+{
+  "id": "drop-2",
+  "family": "accords-harmonie",
+  "title": "Drop 2",
+  "summary": "Le drop 2 fait descendre à la basse la 2e note en partant du haut : l'accord s'ouvre.",
+  "keyboard": {
+    "range": [
+      "C3",
+      "A4"
+    ],
+    "groupLabel": "Même accord, serré puis en drop 2",
+    "options": [
+      {
+        "label": "Serré",
+        "aria": "Serré",
+        "notes": [
+          "C4",
+          "D4",
+          "E4",
+          "G4"
+        ],
+        "caption": "Cadd9 : toutes les notes collées"
+      },
+      {
+        "label": "Drop 2",
+        "aria": "Drop 2",
+        "notes": [
+          "E3",
+          "C4",
+          "D4",
+          "G4"
+        ],
+        "caption": "La 2e note depuis le haut (E) descend : la tierce passe en bas"
+      }
+    ]
+  },
+  "essentials": [
+    {
+      "parts": [
+        {
+          "term": "Principe",
+          "text": "la 2e note en partant du haut descend d'une octave, à la basse."
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "term": "Répartition",
+          "text": "main gauche = les deux notes graves, main droite = le reste et la mélodie."
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "term": "Son",
+          "text": "ouvert, sans dissonance."
+        }
+      ]
+    }
+  ],
+  "tips": [
+    {
+      "status": "ok",
+      "text": "Mouvement courant : I (souvent en add9) → drop 2 → IV."
+    }
+  ],
+  "avoid": "Faire descendre la mauvaise note : on compte depuis le haut, la mélodie reste en haut.",
+  "exercise": [
+    {
+      "status": "ok",
+      "text": "Enchaîne I → drop 2 → IV dans plusieurs tonalités (G, Bb, F#)."
+    },
+    {
+      "status": "ok",
+      "text": "Dans un morceau que tu analyses, repère les passages en drop 2."
+    }
+  ],
+  "related": [
+    "voicing",
+    "accords-enrichis-add9-9-11-13",
+    "melodie-md-accompagnement-mg"
+  ]
+}
