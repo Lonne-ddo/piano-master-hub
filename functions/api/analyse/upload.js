@@ -1,7 +1,10 @@
 // ─── POST /api/analyse/upload ────────────────────────────────────
 // Upload admin d'un fichier audio (mp3/wav/m4a/flac).
 //
-// Multipart : 1 file + 1 title + (optionnel) duration_sec + pianoSolo (bool) + folderId.
+// Multipart : 1 file + 1 title + (optionnel) duration_sec + pianoSolo (bool) + folderId
+//             + assignedTo (slug d'un élève existant : assigné dès l'envoi, cf. fiche élève).
+// Sans assignedTo : comportement inchangé (assignedTo: []).
+// L'élève ne voit le morceau qu'une fois le traitement terminé (status 'success').
 //
 // Pipeline :
 //   1. Auth admin + validation MIME audio + size + duration
@@ -17,8 +20,21 @@ import { loadFolders } from './_folders.js';
 import {
   MIME_TYPES_ALLOWED, EXTENSION_BY_MIME, MAX_SIZE_BYTES, MAX_DURATION_S, VIDEO_MIME_TYPES,
   MONTHLY_CAP, REPLICATE_VERSION, DEMUCS_MODEL, COST_EUR_PER_RUN,
-  genId, slugify, CORS, jsonResponse, countMonthlyMultitrack,
+  genId, slugify, CORS, jsonResponse, countMonthlyMultitrack, loadValidSlugs,
 } from './_helpers.js';
+
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,79}$/;
+
+// assignedTo du formulaire : '' / absent → [] ; slug d'élève existant → [slug] ;
+// sinon null (refusé).
+export async function parseAssignedTo(raw, env) {
+  if (raw === null || raw === undefined || raw === '') return [];
+  if (typeof raw !== 'string') return null;
+  const slug = raw.trim().toLowerCase();
+  if (!SLUG_RE.test(slug)) return null;
+  const valid = await loadValidSlugs(env);
+  return valid.includes(slug) ? [slug] : null;
+}
 
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS });
@@ -83,6 +99,10 @@ export async function onRequestPost({ request, env }) {
   const pianoSoloRaw = formData.get('pianoSolo');
   const pianoSolo = pianoSoloRaw === 'true' || pianoSoloRaw === '1' || pianoSoloRaw === true;
 
+  // ── Élève assigné dès l'envoi (optionnel) : refus avant tout coût ──
+  const assignedTo = await parseAssignedTo(formData.get('assignedTo'), env);
+  if (assignedTo === null) return jsonResponse({ error: 'assignedTo_invalid' }, 400);
+
   // ── Cap mensuel multitrack ──
   if (!pianoSolo) {
     const used = await countMonthlyMultitrack(env);
@@ -127,7 +147,7 @@ export async function onRequestPost({ request, env }) {
     durationSeconds,
     // Vidéo : affichable dans le lecteur, masquée pour l'élève par défaut
     ...(VIDEO_MIME_TYPES.includes(mimeType) ? { hasVideo: true, videoVisible: false } : {}),
-    assignedTo: [],
+    assignedTo,
     ...(folderIdRaw ? { folderId: folderIdRaw } : {}),
     uploadedAt: Date.now(),
     uploadedBy: 'admin',

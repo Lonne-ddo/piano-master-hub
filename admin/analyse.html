@@ -511,6 +511,7 @@
 
 <script src="/assets/js/stems-cache.js"></script>
 <script src="/assets/js/analyse-player.js"></script>
+<script src="/assets/js/analyse-upload.js"></script>
 <script src="/assets/js/keyboard-shortcuts.js" defer></script>
 <script>
 'use strict';
@@ -528,17 +529,7 @@ fetch('/api/admin/check', { credentials: 'same-origin' })
   });
 
 // ─── Constantes ──────────────────────────────────────────────
-const MAX_SIZE_BYTES = 100 * 1024 * 1024; // 100 Mo
-const MAX_DURATION_S = 30 * 60;
-const ALLOWED_MIME = new Set([
-  // Audio
-  'audio/mpeg', 'audio/mp3',
-  'audio/wav', 'audio/x-wav',
-  'audio/x-m4a', 'audio/mp4', 'audio/aac',
-  'audio/flac', 'audio/x-flac',
-  // Vidéo (audio extrait à la lecture/séparation)
-  'video/mp4', 'video/quicktime', 'video/webm',
-]);
+// Envoi et suivi (contrôle, progression, séparation) : assets/js/analyse-upload.js
 const STEM_KEYS_ORDER = ['vocals', 'drums', 'bass', 'piano', 'guitar', 'other'];
 const STEM_LABELS_FR = {
   vocals: 'Chant', drums: 'Batterie', bass: 'Basse',
@@ -556,7 +547,6 @@ let activeFolder = 'all';      // 'all' | 'none' | <folderId>
 let folderEditId = null;       // null = création
 let assignTargetId = null;
 let activePlayer = null;       // instance AnalysePlayer en cours
-const pollHandles = {};        // id → setInterval handle (multitrack pending)
 
 // ─── Helpers ─────────────────────────────────────────────────
 function escapeHtml(s) {
@@ -1151,161 +1141,59 @@ fileInput.addEventListener('change', () => {
   if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
 });
 
-async function handleFile(file) {
-  let title = titleInput.value.trim();
-  if (!title) {
-    // Titre optionnel : on retombe sur le nom du fichier (sans extension)
-    title = file.name.replace(/\.[^.]+$/, '').trim();
-  }
-  if (!title) title = 'Analyse sans titre';
-  if (!ALLOWED_MIME.has(file.type)) {
-    toast('Type non supporté : ' + (file.type || 'inconnu'), 'error');
-    fileInput.value = '';
-    return;
-  }
-  if (file.size > MAX_SIZE_BYTES) {
-    toast(file.type.indexOf('video/') === 0
-      ? 'Vidéo trop lourde (100 Mo maximum) : exporte en 1080p ou compresse-la.'
-      : 'Fichier trop lourd (100 Mo maximum).', 'error');
-    fileInput.value = '';
-    return;
-  }
-
-  // Lit la durée via <audio> côté client
-  let durationSec = 0;
-  try {
-    durationSec = await readMediaDuration(file);
-  } catch (e) { /* tant pis, on enverra 0 — backend l'accepte */ }
-  if (durationSec > MAX_DURATION_S) {
-    toast('Audio trop long (max 30 min)', 'error');
-    fileInput.value = '';
-    return;
-  }
-
+function handleFile(file) {
   const pianoSolo = document.getElementById('vid-piano-solo').checked;
-  uploadFile(file, title, durationSec, pianoSolo);
-}
-
-function readMediaDuration(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const audio = document.createElement('audio');
-    audio.preload = 'metadata';
-    audio.onloadedmetadata = () => {
-      const d = Number.isFinite(audio.duration) ? audio.duration : 0;
-      URL.revokeObjectURL(url);
-      resolve(d);
-    };
-    audio.onerror = () => { URL.revokeObjectURL(url); reject(new Error('metadata_failed')); };
-    audio.src = url;
-  });
-}
-
-function uploadFile(file, title, durationSec, pianoSolo) {
-  const fd = new FormData();
-  fd.append('file', file);
-  fd.append('title', title);
-  fd.append('duration_sec', String(Math.round(durationSec)));
-  fd.append('filename', file.name);
-  fd.append('pianoSolo', pianoSolo ? 'true' : 'false');
-  const folderId = document.getElementById('vid-folder').value;
-  if (folderId) fd.append('folderId', folderId);
-
+  const bad = MHAnalyseUpload.checkFile(file);
+  if (bad) { toast(bad, 'error'); fileInput.value = ''; return; }
   progressBox.classList.add('active');
   progressBox.classList.remove('error');
   progressFill.style.width = '0%';
-  progressPct.textContent = pianoSolo ? '0% — upload single' : '0% — upload multitrack';
   progressName.textContent = file.name;
   dropzone.classList.add('disabled');
-
-  const xhr = new XMLHttpRequest();
-  xhr.open('POST', '/api/analyse/upload', true);
-  xhr.withCredentials = true;
-  xhr.upload.addEventListener('progress', (e) => {
-    if (!e.lengthComputable) return;
-    const pct = (e.loaded / e.total) * 100;
-    progressFill.style.width = pct.toFixed(1) + '%';
-    progressPct.textContent = pct.toFixed(0) + '% — ' + (pianoSolo ? 'upload single' : 'upload multitrack');
-  });
-  xhr.addEventListener('load', () => {
-    dropzone.classList.remove('disabled');
-    fileInput.value = '';
-    document.getElementById('vid-piano-solo').checked = false;
-    let resp;
-    try { resp = JSON.parse(xhr.responseText); }
-    catch { resp = { error: 'invalid_json' }; }
-    if (xhr.status >= 200 && xhr.status < 300 && resp.ok) {
-      progressFill.style.width = '100%';
-      progressPct.textContent = pianoSolo
-        ? '100% — single OK'
-        : '100% — séparation Demucs lancée';
+  MHAnalyseUpload.send(file, {
+    title: titleInput.value,
+    pianoSolo,
+    folderId: document.getElementById('vid-folder').value,
+  }, {
+    onProgress(pct, label) {
+      progressFill.style.width = pct.toFixed(1) + '%';
+      progressPct.textContent = label;
+    },
+    onSuccess(resp) {
+      dropzone.classList.remove('disabled');
+      fileInput.value = '';
+      document.getElementById('vid-piano-solo').checked = false;
       setTimeout(() => { progressBox.classList.remove('active'); }, 1500);
       titleInput.value = '';
       toast(pianoSolo ? 'Audio uploadé ✓' : 'Upload OK, séparation en cours…', 'success');
       refreshList();
-      // Si multitrack pending → démarrer polling status
-      if (!pianoSolo && resp.id && resp.predictionId) {
-        startPollingStatus(resp.id, resp.predictionId);
-      }
-    } else {
+      // Si multitrack pending → démarrer le suivi de la séparation
+      if (!pianoSolo && resp.id && resp.predictionId) startPollingStatus(resp.id, resp.predictionId);
+    },
+    onError(msg) {
+      dropzone.classList.remove('disabled');
+      fileInput.value = '';
       progressBox.classList.add('error');
       progressPct.textContent = 'Échec';
-      // 413 : message du serveur, ou refus en amont (corps > 100 Mo) sans JSON
-      const tooBig = xhr.status === 413
-        ? (resp.message || 'Fichier trop lourd (100 Mo maximum) : pour une vidéo, exporte en 1080p ou compresse-la.')
-        : '';
-      toast(tooBig || ('Erreur upload : ' + (resp.error || ('HTTP ' + xhr.status))), 'error');
-    }
+      toast(msg, 'error');
+    },
   });
-  xhr.addEventListener('error', () => {
-    dropzone.classList.remove('disabled');
-    progressBox.classList.add('error');
-    progressPct.textContent = 'Erreur réseau';
-    toast('Erreur réseau pendant l\'upload', 'error');
-  });
-  xhr.send(fd);
 }
 
-// ─── Polling status (multitrack pending → success/failed) ────────
+// ─── Suivi de la séparation (multitrack pending → success/failed) ─
+function onSeparationDone(status, detail) {
+  if (status === 'success') toast('Séparation terminée ✓', 'success');
+  else if (status === 'failed') toast('Séparation échouée : ' + (detail || ''), 'error');
+  else toast('Timeout polling séparation', 'error');
+  if (status !== 'timeout') refreshList();
+}
 function startPollingStatus(id, predictionId) {
-  if (pollHandles[id]) return; // déjà en cours
-  const MAX_TRIES = 120; // 120 × 5s = 10 min
-  let tries = 0;
-  pollHandles[id] = setInterval(async () => {
-    tries++;
-    if (tries > MAX_TRIES) {
-      clearInterval(pollHandles[id]); delete pollHandles[id];
-      toast('Timeout polling séparation', 'error');
-      return;
-    }
-    try {
-      const r = await fetch(
-        '/api/analyse/status?id=' + encodeURIComponent(id) + '&predictionId=' + encodeURIComponent(predictionId),
-        { credentials: 'same-origin' }
-      );
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) return;
-      if (j.status === 'success') {
-        clearInterval(pollHandles[id]); delete pollHandles[id];
-        toast('Séparation terminée ✓', 'success');
-        refreshList();
-      } else if (j.status === 'failed') {
-        clearInterval(pollHandles[id]); delete pollHandles[id];
-        toast('Séparation échouée : ' + (j.detail || ''), 'error');
-        refreshList();
-      }
-      // pending : on continue
-    } catch (e) { /* silent, on continue */ }
-  }, 5000);
+  MHAnalyseUpload.poll(id, predictionId, { onDone: onSeparationDone });
 }
 
-// Reprise polling au load si records pending présents
+// Reprise du suivi au chargement si des morceaux sont en attente
 function resumePolling() {
-  videosCache.forEach((v) => {
-    if (v.type === 'multitrack' && v.status === 'pending' && v.replicateId && !pollHandles[v.id]) {
-      startPollingStatus(v.id, v.replicateId);
-    }
-  });
+  MHAnalyseUpload.resume(videosCache, { onDone: (v, status, detail) => onSeparationDone(status, detail) });
 }
 
 // ─── Esc ferme les modales Assigner / Dossier (preview géré par AnalysePlayer) ─
@@ -1320,6 +1208,9 @@ document.addEventListener('keydown', (e) => {
   await Promise.all([loadEleves(), loadFolders()]);
   await refreshList();
   resumePolling();
+  // Lien « Ouvrir dans Analyse » depuis la fiche élève : ?id=<morceau>
+  const openId = new URLSearchParams(window.location.search).get('id');
+  if (openId && videosCache.some((v) => v.id === openId)) openPreview(openId);
 })();
 </script>
 </body>
