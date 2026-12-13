@@ -548,6 +548,46 @@
     }
     .ds-quick-btn:hover { background: var(--v-dim); color: var(--v); border-color: var(--v); }
 
+    /* ── Carte Analyse (morceaux assignés) ───────────────────── */
+    .analyse-card { margin-bottom: 18px; }
+    .sc-list li.an-row { align-items: flex-start; padding: 8px 0; }
+    .an-kind { width: 20px; flex: none; color: var(--v); font-size: 14px; line-height: 1.6; text-align: center; }
+    .an-text { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .an-title { color: var(--text1); font-weight: 600; overflow-wrap: anywhere; }
+    .an-meta { font-size: 12px; display: flex; flex-wrap: wrap; gap: 0 4px; }
+    .an-status.is-ready { color: var(--green); }
+    .an-status.is-pending { color: var(--amber); }
+    .an-status.is-failed { color: var(--red); }
+    .an-video { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; color: var(--text2); cursor: pointer; }
+    .an-video input { width: 18px; height: 18px; accent-color: var(--v); cursor: pointer; }
+    a.an-open { display: inline-flex; align-items: center; text-decoration: none; margin-left: auto; white-space: nowrap; }
+    .an-form {
+      display: flex; flex-direction: column; gap: 12px; padding: 12px;
+      border: 1px dashed var(--border); border-radius: 8px;
+    }
+    .an-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text2); border: 0; }
+    .an-field input[type="text"], .an-field select, .an-field input[type="file"] {
+      min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg2); color: var(--text1); font: inherit; font-size: 16px; color-scheme: dark;
+    }
+    .an-mode legend { margin-bottom: 4px; }
+    .an-mode label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--text1); cursor: pointer; }
+    .an-mode input { width: 18px; height: 18px; accent-color: var(--v); }
+    .an-mode em { font-style: normal; color: var(--text3); }
+    .an-hint { font-size: 12px; color: var(--text3); line-height: 1.4; }
+    .an-progress { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text2); }
+    .an-progress-bar { height: 6px; border-radius: 3px; background: var(--bg2); overflow: hidden; }
+    .an-progress-fill { height: 100%; background: var(--v); transition: width .2s; }
+    .an-progress.is-error { color: var(--red); }
+    .an-progress.is-error .an-progress-fill { background: var(--red); }
+    .an-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sc-btn.an-send { background: var(--v); border-color: var(--v); color: #fff; font-weight: 600; }
+    .sc-btn.an-send:hover { color: #fff; opacity: .9; }
+    @media (max-width: 560px) {
+      a.an-open { margin-left: 28px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .an-progress-fill { transition: none; } }
+
     /* ── Carte Séances publiées ───────────────────────────── */
     .seances-card { margin-bottom: 18px; }
     .sc-label {
@@ -1298,6 +1338,8 @@
 <!-- ═══ SCRIPTS ═══════════════════════════════════════════════ -->
 <script src="/assets/js/booking-core.js"></script>
 <script src="/assets/js/admin-sessions-core.js"></script>
+<script src="/assets/js/analyse-upload.js"></script>
+<script src="/assets/js/admin-analyse-card.js"></script>
 <script>
 // ─── App logic ─────────────────────────────────────────────────
 // Fallback hardcodé — remplacé par /api/eleves au boot (cf init()).
@@ -1493,7 +1535,7 @@ function renderProfile(s) {
       </div>`}
       ${avecFin ? `<div class="date-edit">
         <span class="date-label">Session en cours</span>
-        <span class="date-value is-static">${stats && stats.session_courante ? `Session ${stats.session_courante} · fin ${escapeHtml(finLabel)}` : '—'}</span>
+        <span class="date-value is-static">${stats && stats.session_courante ? `Session ${stats.session_courante} · ${escapeHtml(sessionRangeLabel(stats.session_debut, stats.date_fin))}` : '—'}</span>
       </div>` : ''}
       ${avecFin ? '' : `<div class="date-edit" data-field="total_cours" data-kind="number">
         <span class="date-label">Total cours</span>
@@ -1508,6 +1550,9 @@ function renderProfile(s) {
     ${avecFin ? `<section class="ss" id="sessionsCard" aria-label="Sessions de ${escapeHtml(s.nom || s.id)}">
       <p class="ss-empty">Chargement des sessions…</p>
     </section>` : ''}
+
+    <!-- ═ Analyse : morceaux assignés + « Ajouter un morceau » ═ -->
+    <div class="card analyse-card" id="analyseCard" aria-live="polite"></div>
 
     <!-- ═ Séances publiées (historique) ══════════════════════ -->
     <div class="card seances-card" id="seancesCard">
@@ -1679,6 +1724,8 @@ function renderProfile(s) {
   // Cartes Séances publiées + Sessions : cache local sinon fetch
   if (seancesCache[s.id] && sessionsCache[s.id]) { renderSeancesCard(s.id); renderSessionsCard(s.id); }
   else loadSeancesCard(s.id);
+  renderAnalyseCard(s.id);
+  if (!analyseUi.loaded) loadAnalyseCard(s.id);
 
   // Bind les champs éditables (dates + total_cours)
   document.querySelectorAll('.date-value').forEach(el => {
@@ -2039,6 +2086,135 @@ function normalizeSeance(s) {
     notions: (s.notions || []).map(x => (typeof x === 'string' ? x : x && x.id)).filter(Boolean),
   };
 }
+
+// « Session en cours » : 7 janv. → 25 févr. 2027 (année de début si elle diffère)
+function sessionRangeLabel(debutIso, finIso) {
+  const a = isoToLocalDate(debutIso), b = isoToLocalDate(finIso);
+  if (!b) return '—';
+  const end = `${b.getDate()} ${MONTHS_ADMIN[b.getMonth()]} ${b.getFullYear()}`;
+  if (!a) return 'fin ' + end;
+  const start = `${a.getDate()} ${MONTHS_ADMIN[a.getMonth()]}${a.getFullYear() !== b.getFullYear() ? ' ' + a.getFullYear() : ''}`;
+  return `${start} → ${end}`;
+}
+
+// ─── Carte « Analyse » : morceaux assignés + envoi assigné à l'élève ─
+// GET /api/analyse (tous les morceaux, filtrés ici) + /api/analyse/folders.
+// Envoi : MHAnalyseUpload (même code que la page Analyse) avec assignedTo.
+const analyseUi = { items: null, folders: [], loaded: false, formOpen: null, sending: false, pct: 0, label: '', error: '' };
+
+async function loadAnalyseCard(studentId) {
+  try {
+    const [r, f] = await Promise.all([
+      fetch('/api/analyse', { credentials: 'same-origin' }),
+      fetch('/api/analyse/folders', { credentials: 'same-origin' }).catch(() => null),
+    ]);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !Array.isArray(j.items)) throw new Error(j.error || `HTTP ${r.status}`);
+    analyseUi.items = j.items;
+    analyseUi.loaded = true;
+    if (f && f.ok) {
+      const fj = await f.json().catch(() => ({}));
+      analyseUi.folders = Array.isArray(fj.folders) ? fj.folders : [];
+    }
+    MHAnalyseUpload.resume(analyseUi.items, { onDone: () => loadAnalyseCard(activeId) });
+  } catch (e) {
+    const card = document.getElementById('analyseCard');
+    if (card && activeId === studentId) {
+      card.innerHTML = `<div class="card-title">🎧 Analyse</div><p class="empty-note">Morceaux indisponibles : ${escapeHtml(e.message || 'erreur')}</p>`;
+    }
+    return;
+  }
+  if (activeId) renderAnalyseCard(activeId);
+}
+
+function renderAnalyseCard(studentId) {
+  const card = document.getElementById('analyseCard');
+  if (!card || activeId !== studentId) return;
+  card.innerHTML = MHAnalyseCard.cardHtml(studentId, studentId, analyseUi.items, {
+    formOpen: analyseUi.formOpen === studentId,
+    folders: analyseUi.folders,
+    sending: analyseUi.sending, pct: analyseUi.pct, label: analyseUi.label, error: analyseUi.error,
+  });
+}
+
+function toggleAnalyseForm(studentId) {
+  if (analyseUi.sending) return;
+  analyseUi.formOpen = analyseUi.formOpen === studentId ? null : studentId;
+  analyseUi.error = '';
+  renderAnalyseCard(studentId);
+  const focus = document.getElementById(analyseUi.formOpen ? 'anFile' : 'analyseCard');
+  if (focus && analyseUi.formOpen) focus.focus();
+  else { const b = document.querySelector('#analyseCard .an-add'); if (b) b.focus(); }
+}
+window.toggleAnalyseForm = toggleAnalyseForm;
+
+function submitAnalyseUpload(studentId) {
+  const fileEl = document.getElementById('anFile');
+  const file = fileEl && fileEl.files && fileEl.files[0];
+  if (!file || analyseUi.sending) return;
+  const mode = document.querySelector('input[name="anMode"]:checked');
+  const pianoSolo = !mode || mode.value === 'solo';
+  const title = document.getElementById('anTitle').value;
+  const folderId = document.getElementById('anFolder').value;
+  // Garde les valeurs saisies si la carte se redessine pendant l'envoi
+  const keep = () => {
+    const t = document.getElementById('anTitle'); if (t) t.value = title;
+    const fo = document.getElementById('anFolder'); if (fo) fo.value = folderId;
+    const m = document.querySelector(`input[name="anMode"][value="${pianoSolo ? 'solo' : 'multi'}"]`); if (m) m.checked = true;
+  };
+  analyseUi.sending = true; analyseUi.error = ''; analyseUi.pct = 0; analyseUi.label = 'Préparation…';
+  MHAnalyseUpload.send(file, { title, pianoSolo, folderId, assignedTo: studentId }, {
+    onProgress(pct, label) {
+      analyseUi.pct = pct; analyseUi.label = label;
+      const fill = document.querySelector('#analyseCard .an-progress-fill');
+      const txt = document.querySelector('#analyseCard .an-progress span');
+      if (fill && txt) { fill.style.width = Math.round(pct) + '%'; txt.textContent = label; }
+      else { renderAnalyseCard(studentId); keep(); }
+    },
+    onSuccess(resp) {
+      analyseUi.sending = false; analyseUi.formOpen = null;
+      showToast(pianoSolo ? 'Morceau envoyé et assigné ✓' : 'Morceau envoyé, séparation des pistes en cours…');
+      if (!pianoSolo && resp.id && resp.predictionId) {
+        MHAnalyseUpload.poll(resp.id, resp.predictionId, {
+          onDone(status, detail) {
+            showToast(status === 'success' ? 'Séparation terminée : visible par l’élève ✓'
+              : status === 'failed' ? 'Séparation échouée : ' + (detail || '') : 'Séparation toujours en cours : regarde dans Analyse');
+            loadAnalyseCard(studentId);
+          },
+        });
+      }
+      loadAnalyseCard(studentId);
+    },
+    onError(msg) {
+      analyseUi.sending = false; analyseUi.error = msg;
+      renderAnalyseCard(studentId); keep();
+      showToast(msg);
+    },
+  });
+}
+window.submitAnalyseUpload = submitAnalyseUpload;
+
+async function setAnalyseVideoVisible(id, visible, input) {
+  if (input) input.disabled = true;
+  try {
+    const r = await fetch('/api/analyse/' + encodeURIComponent(id), {
+      method: 'PATCH', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ videoVisible: visible }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    const v = (analyseUi.items || []).find(x => x.id === id);
+    if (v) v.videoVisible = j.videoVisible;
+    showToast(j.videoVisible ? 'Vidéo visible pour l’élève ✓' : 'Vidéo masquée pour l’élève ✓');
+  } catch (e) {
+    if (input) input.checked = !visible;
+    showToast('Erreur : ' + (e.message || 'réessaie'));
+  } finally {
+    if (input) input.disabled = false;
+  }
+}
+window.setAnalyseVideoVisible = setAnalyseVideoVisible;
 
 function renderSeancesCard(studentId) {
   const card = document.getElementById('seancesCard');

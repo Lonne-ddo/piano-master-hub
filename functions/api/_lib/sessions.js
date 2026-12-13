@@ -163,14 +163,18 @@ export function linkSeances(history, sessions) {
 
 // ── Session « courante » (stats, date de fin) ─────────────────────
 // La dernière session commencée (1er cours ≤ aujourd'hui), sinon la 1re.
+// Session courante : la dernière commencée ; si elle est terminée (8e cours
+// passé) et qu'une session suit, c'est la suivante (à venir).
 export function currentSession(sessions, today = todayIso()) {
   if (!sessions || !sessions.length) return null;
-  let current = sessions[0];
-  for (const s of sessions) {
+  let idx = 0;
+  sessions.forEach((s, i) => {
     const first = s.cours[0] && s.cours[0].date;
-    if (first && first <= today) current = s;
-  }
-  return current;
+    if (first && first <= today) idx = i;
+  });
+  const last = lastCoursDate(sessions[idx]);
+  if (last && last < today && idx + 1 < sessions.length) idx += 1;
+  return sessions[idx];
 }
 
 export function lastCoursDate(session) {

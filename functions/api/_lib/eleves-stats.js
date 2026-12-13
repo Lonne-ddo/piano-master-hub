@@ -80,7 +80,7 @@ function firstSeanceDate(history) {
 }
 
 // Stats d'un élève à partir de son record et de son historique de séances.
-export function computeEleveStats(record, history) {
+export function computeEleveStats(record, history, today) {
   const ov = (record && record.stats_override) || {};
   const isSet = (v) => v !== undefined && v !== null && v !== '';
   const accompagnement = normalizeAccompagnement(record && record.accompagnement);
@@ -89,7 +89,7 @@ export function computeEleveStats(record, history) {
   const nb = anterieures + publiees;
 
   const sessions = accompagnement === 'avec_fin' ? effectiveSessions(record, history) : [];
-  const current = currentSession(sessions);
+  const current = currentSession(sessions, today);
   const sessionsDebut = sessions.length ? sessions[0].cours[0].date : null;
   const sessionFin = lastCoursDate(current);
 
@@ -118,6 +118,7 @@ export function computeEleveStats(record, history) {
     date_fin_label: labelFr(dateFin),
     progression_pct: accompagnement === 'avec_fin' ? computeProgressionPct(progDebut, dateFin) : null,
     session_courante: current ? current.n : null,
+    session_debut: current && current.cours[0].date ? current.cours[0].date : null,
     nb_sessions: sessions.length,
     override_active: {
       date_debut:  isSet(ov.date_debut),
