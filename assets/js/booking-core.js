@@ -113,16 +113,35 @@
     return days;
   }
 
-  // First free slot of each day (viewTz), the `n` earliest days.
+  // Start between 8 h and 21 h 30 on the student's clock (viewTz).
+  var DAY_FIRST = 8 * 60, DAY_LAST = 21 * 60 + 30;
+  function inStudentHours(start, viewTz) {
+    var w = wall(ms(start), viewTz), m = w.hh * 60 + w.mm;
+    return m >= DAY_FIRST && m <= DAY_LAST;
+  }
+
+  // "Les plus proches": first slot of each day (viewTz) that starts between
+  // 8 h and 21 h 30 for the student, the `n` earliest days. Fewer than `n`?
+  // Completed with the first slot of other days, flagged late: true
+  // (« tard chez toi »), after the others.
   function nearest(slots, viewTz, n) {
     n = n || 4;
-    var seen = {}, out = [];
+    var good = [], goodDays = {}, late = [], lateDays = {};
     slots.slice().sort(function (a, b) { return ms(a.start) - ms(b.start); }).forEach(function (s) {
-      if (out.length >= n) return;
       var key = wall(ms(s.start), viewTz).key;
-      if (seen[key]) return;
-      seen[key] = true;
-      out.push(s);
+      if (inStudentHours(s.start, viewTz)) {
+        if (!goodDays[key]) { goodDays[key] = true; good.push(s); }
+      } else if (!lateDays[key]) {
+        lateDays[key] = true; late.push({ s: s, key: key });
+      }
+    });
+    var out = good.slice(0, n);
+    late.forEach(function (l) {
+      if (out.length >= n || goodDays[l.key]) return;
+      var copy = {};
+      for (var k in l.s) copy[k] = l.s[k];
+      copy.late = true;
+      out.push(copy);
     });
     return out;
   }
@@ -226,7 +245,7 @@
     MTL: MTL, browserTz: browserTz, validTz: validTz, wall: wall,
     fmtTime: fmtTime, fmtDayLong: fmtDayLong, fmtRange: fmtRange, monthTitle: monthTitle,
     differsFromMontreal: differsFromMontreal, montrealNote: montrealNote,
-    buildDays: buildDays, nearest: nearest, habitualSlot: habitualSlot, dstNotice: dstNotice,
+    buildDays: buildDays, nearest: nearest, inStudentHours: inStudentHours, habitualSlot: habitualSlot, dstNotice: dstNotice,
     errorMessage: errorMessage, montrealToMs: montrealToMs, zoneLabel: zoneLabel, nextCardModel: nextCardModel
   };
 })(typeof window !== 'undefined' ? window : globalThis);
