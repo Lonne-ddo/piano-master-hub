@@ -3,15 +3,12 @@
 // so calendar apps update the existing entry instead of adding a new one.
 // Recipient: the student's login email. Blind copy: env BOOKING_BCC.
 
-import { BOOKING_TZ } from './tz.js';
+import { BOOKING_TZ, isValidTimeZone } from './tz.js';
+
+export { isValidTimeZone };
 
 const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-
-export function isValidTimeZone(tz) {
-  if (typeof tz !== 'string' || !tz || tz.length > 64) return false;
-  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; }
-}
 
 function parts(ms, tz) {
   const out = {};

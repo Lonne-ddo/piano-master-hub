@@ -3,7 +3,8 @@
  * Screen A: habitual slot + 4 nearest + « Voir tous les créneaux ».
  * Screen B: 21-day strip, 3-column time grid (taken = crossed out), « Jour suivant ».
  * A bottom sheet confirms, then shows « C'est réservé ».
- * Times in the browser zone; « heure de Montréal : … » when different.
+ * Times in the student's zone: the « fuseau » set in the admin (status.tz),
+ * else the browser zone; « heure de Montréal : … » when different.
  * Falls back to Koalendar (koalendarToggle) when BOOKING_MODE=koalendar or
  * when Google is not configured.
  * Needs: MHBooking (booking-core.js), MHCours.escapeHtml (cours-core.js).
@@ -27,9 +28,12 @@ var MHBookingUI = (function () {
     st.statusPromise = fetch('/api/booking/status', { credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; })
-      .then(function (j) { st.status = j; return j; });
+      .then(function (j) { st.status = j; viewTz = zoneOf(j); return j; });
     return st.statusPromise;
   }
+
+  // The student's « fuseau » (admin) wins over the browser zone.
+  function zoneOf(s) { return s && s.tz && B.validTz(s.tz) ? s.tz : B.browserTz(); }
 
   function isNative(s) { return !!(s && s.ok && s.mode === 'native' && s.configured); }
 
@@ -359,6 +363,7 @@ var MHBookingUI = (function () {
   return {
     prefetch: prefetch, open: open, close: close,
     status: function () { return st.status; },
+    viewTz: function () { return viewTz; },
     isNative: function () { return isNative(st.status); }
   };
 })();
