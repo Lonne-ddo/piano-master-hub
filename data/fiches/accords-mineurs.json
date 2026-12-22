@@ -95,7 +95,7 @@
       "text": "Construis un accord mineur sur chaque note, en disant le nom des notes."
     },
     {
-      "status": "draft",
+      "status": "ok",
       "text": "Joue C puis Cm, F puis Fm : seule la tierce bouge."
     }
   ],

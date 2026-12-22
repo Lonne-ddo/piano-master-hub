@@ -101,11 +101,11 @@
       "text": "Ear training : ajoute les accords diminués sur tonedear.com."
     },
     {
-      "status": "draft",
+      "status": "ok",
       "text": "Construis un dim7 sur chaque note blanche, en ajoutant 3 demi-tons à chaque fois."
     },
     {
-      "status": "draft",
+      "status": "ok",
       "text": "Joue G#dim7 → Am, puis C#dim7 → Dm."
     }
   ],

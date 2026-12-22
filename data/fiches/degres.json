@@ -31,8 +31,8 @@
   ],
   "avoid": "Transposer au feeling. Construis d'abord la gamme de la nouvelle tonalité, puis place les degrés dessus.",
   "exercise": [
-    { "status": "draft", "text": "Joue les 7 accords de C en disant leur chiffre à voix haute." },
-    { "status": "draft", "text": "Joue I – V – vi – IV en C : C, G, Am, F." },
+    { "status": "ok", "text": "Joue les 7 accords de C en disant leur chiffre à voix haute." },
+    { "status": "ok", "text": "Joue I – V – vi – IV en C : C, G, Am, F." },
     { "status": "ok", "text": "Construis la gamme de G, puis rejoue I – V – vi – IV en G." }
   ],
   "related": ["gamme-majeure", "transposition", "lecture-de-grille-d-accords"]
