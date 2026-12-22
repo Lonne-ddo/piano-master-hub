@@ -21,15 +21,15 @@
     { "parts": [{ "term": "Les 3 à connaître", "text": "tierce mineure = 3 demi-tons, tierce majeure = 4, quinte = 7. Avec ça, tu construis tous les accords de base." }] }
   ],
   "tips": [
-    { "status": "draft", "text": "Accroche chaque intervalle à une chanson. La quarte, de C à F, je l'ai retenue avec La Marseillaise : elle commence par une quarte." },
+    { "status": "ok", "text": "Accroche chaque intervalle à une chanson. La quarte, de C à F, je l'ai retenue avec La Marseillaise : elle commence par une quarte." },
     { "status": "ok", "text": "La 7e majeure, c'est un demi-ton avant l'octave. La 7e mineure, un ton avant." },
-    { "status": "draft", "text": "Connecte le feeling à quelque chose de concret sur le piano : comment ça se construit, la forme dans ta main, et comment ça sonne." }
+    { "status": "ok", "text": "Connecte le feeling à quelque chose de concret sur le piano : comment ça se construit, la forme dans ta main, et comment ça sonne." }
   ],
   "avoid": "Compter la note de départ. De C à E, il y a 4 demi-tons, pas 5.",
   "exercise": [
     { "status": "ok", "text": "Sur chaque note blanche, joue la tierce mineure, la tierce majeure, puis la quinte. Prends le temps d'écouter la différence." },
-    { "status": "draft", "text": "Fais 10 questions d'intervalles sur tonedear.com." },
-    { "status": "draft", "text": "Trouve une chanson-repère pour la tierce majeure et pour la quinte, comme la Marseillaise pour la quarte." }
+    { "status": "ok", "text": "Fais un quiz Intervalles dans Master Hub." },
+    { "status": "ok", "text": "Trouve une chanson-repère pour la tierce majeure et pour la quinte, comme la Marseillaise pour la quarte." }
   ],
   "related": ["accords-majeurs", "accords-mineurs", "accord-de-7e-de-dominante"]
 }
